@@ -35,11 +35,15 @@ skill); never restate its numbers here. Paths below are relative to the repo roo
 
 ## 0. Gather (no questions if the repo answers)
 
+- Run `$SKILL/scripts/doctor.sh` first. It names every missing tool (Chrome, Node 22+, ffmpeg, adb,
+  Pillow, …) and exits non-zero; fix those before step 1. The env vars it honours (`CHROME`,
+  `ANDROID_HOME`, `VOICE_FILE`) are listed in `references/pipeline.md` § Requirements.
 - App name, applicationId, platforms, positioning line, price/ads model. Sources: CLAUDE.md,
   README, spec docs, `pubspec.yaml`, `android/app/build.gradle*`.
 - Brand tokens: colours, font, radius, shadow style. Source: the theme module. Map them onto
   the `:root` block in `store/src/shared.css`.
-- Icon PNG (≥512). Voice profile (`~/.claude/voice.md` if present).
+- Icon PNG (≥512). Voice profile: `$VOICE_FILE` if set, else `~/.claude/voice.md`; optional, skip when
+  neither exists.
 - A previous project's `store/` as a worked example if one is on disk (`pocket_tools`, `rotmeter`).
 - Existing build flavours: is there an ad-free screenshot flavour or flag? Is there demo data?
 
@@ -88,7 +92,7 @@ large-format recommendation. Ship 8.
 ## 5. Promo
 
 Edit the `CONTENT` block at the bottom of `store/src/promo.html`: `BRAND` strings, `SHOTS`
-(reuse the captures), `WALL` chips. Preview in Chrome (`open store/src/promo.html`), then:
+(reuse the captures), `WALL` chips. Preview in Chrome (`open store/src/promo.html`; `xdg-open` on Linux), then:
 
 ```bash
 $SKILL/scripts/build-promo.sh store/src/promo.html store/promo/promo-portrait-1080x1920.mp4
@@ -102,7 +106,7 @@ file is both the social promo and the listing video. Product on screen within th
 ## 6. Listing copy
 
 Write `store/copy/listing-en.md` per `references/listing-template.md`. Facts only from the
-repo. Count characters against the limits. Match the voice file.
+repo. Count characters against the limits. Match the voice file if one was found.
 
 ## 7. Release checklist
 
@@ -124,6 +128,7 @@ what was skipped and why. Do not commit unless asked.
 
 ## Bundled files
 
+- `scripts/doctor.sh` dependency check: names every missing tool, exits non-zero until all are present
 - `scripts/record.mjs` headless-Chrome frame recorder (CDP, deterministic seek)
 - `scripts/build-promo.sh <promo.html> <out.mp4> [bgm|none]`
 - `scripts/crop.py <in> <out> <top> <bottom>`

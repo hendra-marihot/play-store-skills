@@ -6,7 +6,10 @@
 set -euo pipefail
 OUT="${1:?out dir}"; mkdir -p "$OUT"
 SRC="$(cd "$(dirname "$0")" && pwd)"
-export PATH="$PATH:$HOME/Library/Android/sdk/platform-tools"
+# adb: PATH first, then $ANDROID_HOME / $ANDROID_SDK_ROOT platform-tools. scripts/doctor.sh checks it.
+SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+[ -n "$SDK" ] && export PATH="$PATH:$SDK/platform-tools"
+command -v adb >/dev/null || { echo "adb not found: put platform-tools on PATH or set ANDROID_HOME" >&2; exit 1; }
 PKG=com.example.app; ACTIVITY=$PKG/.MainActivity
 t() { adb shell input tap "$1" "$2"; sleep "${3:-1.5}"; }
 shot() { sleep 1; adb exec-out screencap -p > "$OUT/$1.png"; }
