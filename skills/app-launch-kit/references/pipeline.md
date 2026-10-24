@@ -23,7 +23,8 @@ Play screenshots must not show ads, and a fresh install shows empty screens. Sol
 - `render.sh` needs an absolute raw dir; it `cd`s to make one. Titles use `|` for line breaks.
 - Headless Chrome needs `--virtual-time-budget` or the Google Font misses the shot.
 - Check a contact sheet (PIL: resize each card to ~320 wide, paste in a row) before calling it done. Look for: overlapping shapes on text, cut-off device, wrong aspect.
-- Tablet cards: phone captures at `dw=760` pass Play review; swap in real tablet captures only if flagged.
+- Tablet cards: phone captures at `dw=760` pass Play review; swap in real tablet captures only if flagged. Tablet screenshots are optional on Play.
+- Aspect ratio: Play's hard rule is long edge ≤ 2× short edge. Raw 1080×2424 captures are 2.24:1 and fail it, which is why every card renders into the 1080×1920 frame; that size also meets the 9:16 ≥ 1080 px large-format recommendation. Source rows: `references/play-specs.md` at the plugin root.
 
 ## Promo
 

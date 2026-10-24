@@ -53,6 +53,7 @@ claude --plugin-dir /path/to/play-store-skills
 
 ```
 .claude-plugin/        plugin.json and marketplace.json
+references/            play-specs.md: Google Play limits, asset specs, prohibitions, vitals, targetSdk floor (shared by aso and app-launch-kit)
 skills/
   app-launch-kit/      SKILL.md, scripts/, assets/store-src/, references/
   aso/                 SKILL.md, references/, evals/
@@ -62,4 +63,5 @@ skills/
 ## Development
 
 - `claude plugin validate .` checks the manifests and every SKILL.md frontmatter.
+- `references/play-specs.md` is the only place Google Play numbers live; skills link to it as `${CLAUDE_PLUGIN_ROOT}/references/play-specs.md`. Every row has a source link and a verified date. Re-verify a row older than six months against its link, then bump the date and the changelog.
 - The `evals/evals.json` files under `aso` and `launch` use the skill-creator format (prompt + expected output). They are not in the `claude plugin eval` case format yet.

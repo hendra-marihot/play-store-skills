@@ -146,7 +146,7 @@ Apply the brand maturity tier adjustments from Phase 1.5.
 Reference files for platform specs and benchmarks:
 
 - `references/apple-specs.md` — Official Apple character limits, screenshot/video specs, CPP/PPO rules, rejection triggers
-- `references/google-play-specs.md` — Official Google Play limits, screenshot specs, Android Vitals thresholds, policies
+- `${CLAUDE_PLUGIN_ROOT}/references/play-specs.md` — Google Play limits, asset specs split into required vs recommended, metadata prohibitions, Android Vitals thresholds, target API floor. Shared with `app-launch-kit` and kept at the plugin root (two directories above this skill); every row has a source link and a verified date
 - `references/benchmarks.md` — Conversion data, rating impact, video lift, screenshot behavior, CPP/event benchmarks
 
 ### Dimensions and Weights
@@ -232,19 +232,25 @@ The report must include:
 
 ### Google Play — Key Facts
 
-- Title (30 chars) + Short description (80 chars) + Full description (4,000 chars) = indexed text
-- Full description IS indexed — target 2-3% keyword density naturally
+Summarised from `${CLAUDE_PLUGIN_ROOT}/references/play-specs.md`. Read that file for sources,
+verified dates and the required-vs-recommended split before docking points.
+
+- Title (30 chars) + Short description (80 chars) + Full description (4,000 chars) = the searchable text
+- Full description IS searchable — target 2-3% keyword density naturally
 - No hidden keyword field — all keywords must be in visible text
-- Google NLP/semantic understanding — keyword stuffing detected and penalized
-- Prohibited in title: emojis, ALL CAPS, "best"/"#1"/"free", CTAs (enforced since 2021)
-- Screenshots: min 2, **max 8** per device (not 10 like Apple)
-- Feature graphic (1024x500, exact) required for featured placements
-- Video does NOT autoplay — only ~6% of users tap play (low ROI vs iOS)
-- Android Vitals directly affect ranking: crash >1.09% or ANR >0.47% = reduced visibility
-- Promotional Content: submit 14 days early for featuring. Apps see 2x explore acquisitions
-- Custom Store Listings: up to 50 (can target churned users, specific countries, ad campaigns)
-- Store Listing Experiments: test up to 3 variants, run 7+ days, 1 experiment at a time
-- See `references/google-play-specs.md` for full specs and policy details
+- Google NLP/semantic understanding — keyword stuffing is a policy violation, not just ineffective
+- Prohibited in title/icon/developer name: emojis, ALL CAPS (unless brand), ranking/price/promo claims ("#1", "best", "free for limited time"), Google Play program references ("Editor's choice", "New")
+- Prohibited on screenshots, feature graphic and video: "Best", "#1", "Top", "New", "Sale", "Million Downloads", any CTA ("Download now"), taglines over 20% of the image
+- Screenshots: min 2 across device types to publish, **max 8 per device type** (not 10 like Apple)
+- Screenshot hard rule: each side 320-3,840 px and long edge ≤ 2× short edge (max 2:1). Any ratio within that is valid
+- Screenshot recommendation: 16:9 / 9:16 at ≥ 1,080 px, 4+ shots (3 landscape for games) = eligible for large-format placements. **A miss is an opportunity, never a spec violation**
+- Tablet screenshots are optional; "4+ at 1,080-7,680 px" is large-screen guidance
+- Feature graphic (1024x500, exact) is required to publish and is the video's cover image
+- Video: YouTube link, public or unlisted, ads off, not age-restricted. **The first 30 s autoplay muted**; Google publishes no length. Score the hook (product on screen within 10 s, copy that works muted), not the duration; a sub-30 s video is fine
+- Android Vitals affect discoverability: user-perceived crash ≥ 1.09% or ANR ≥ 0.47% overall, or ≥ 8% on one device model, over ~28 days
+- Store Listing Experiments: up to 2 variants; one default-graphics or up to 5 localised experiments at a time; no fixed minimum run (6-month auto-stop)
+- Custom Store Listings: up to 50; target countries, lapsed (28 days) and churned users, search keywords, ads traffic
+- Promotional content: submit ≥ 4 days ahead, ≥ 14 days when requesting featuring
 
 ### What Apple Indexes vs What Google Indexes
 

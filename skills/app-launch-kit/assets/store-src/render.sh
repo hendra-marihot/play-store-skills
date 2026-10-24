@@ -13,11 +13,12 @@ card() { [ -f "$RAW/$2" ] || { echo "skip $1 — no $2"; return; }
   shot 1080,1920 "$OUT/$1" "file://$SRC/frame.html?img=file://$RAW/$2&dw=$5&title=$(enc "$3")&sub=$(enc "$4")"; }
 text() { shot 1080,1920 "$OUT/$1" "file://$SRC/card.html?title=$(enc "$2")&sub=$(enc "$3")&chip=$(enc "$4")"; }
 
-# ---- phone (Play: 2-8, 16:9 or 9:16, 320-3840px) ----
+# ---- phone (Play hard rule: 2-8 per type, each side 320-3840px, long edge <= 2x short; 9:16 at >=1080px is the
+#      large-format recommendation, not a requirement. Source rows: references/play-specs.md at the plugin root) ----
 card phone-1-home.png   home.png   "Headline|two lines" "Sub-claim under 60 chars" 640
 card phone-2-x.png      x.png      "Headline"           "Sub-claim"                640
 text phone-8-claim.png "100%|OFFLINE" "No account. No cloud." "FREE FOREVER"
-# ---- tablet 7"/10" (reuse phone captures, wider device) ----
+# ---- tablet 7"/10" (optional on Play; reuse phone captures, wider device) ----
 card tablet7-1-home.png home.png "Headline" "Built for big screens too" 760
 for f in 1-home; do [ -f "$OUT/tablet7-$f.png" ] && cp "$OUT/tablet7-$f.png" "$OUT/tablet10-$f.png"; done
 shot 1024,500 "$OUT/feature-graphic.png" "file://$SRC/feature.html"
