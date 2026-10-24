@@ -51,14 +51,14 @@ Sources: AppFollow, MobileAction, Sensor Tower, Troof.ai
 ## Preview Video Impact
 
 **iOS:** +20-40% conversion lift (video autoplays on product page)
-**Google Play:** Minimal lift (only ~6% of visitors tap to play)
+**Google Play:** No sourced lift figure. Google states the video may autoplay muted for up to 30 s, depending on device, setting, network and surface (see `${CLAUDE_PLUGIN_ROOT}/references/play-specs.md` § Preview video; plugin root, two directories above this skill); the earlier "does not autoplay, ~6% tap to play" claim had no source and is retired.
 
 - Autoplay introduced in iOS 11 caused **+47% conversion jump**
 - Users who watch video are **2x more likely to install**
 - Average watch time: **4-6.5 seconds** (first 5 seconds are critical)
 - 50%+ of viewers watch to the end
 
-**Takeaway:** Video is high-ROI on iOS, low-ROI on Google Play.
+**Takeaway:** Video is high-ROI on iOS. On Google Play treat the lift as unmeasured; the first 10 s carry the load because any autoplay is muted and capped at 30 s.
 
 Sources: StoreMaven, SplitMetrics, Leanplum
 
@@ -112,10 +112,11 @@ Sources: Phiture, AppTweak, Appalize
 
 ## Promotional Content (Google Play)
 
-- Apps with featuring see **2x explore acquisitions** (official Google)
-- +2% 28-day active users and +4% revenue on average
-
-Source: Google Play Console documentation
+No sourced lift figures. The earlier "2x explore acquisitions, +2% 28-day actives, +4% revenue" numbers
+had no locatable Google page and are retired. Submission windows, review times, featuring deadlines and
+quotas are in `${CLAUDE_PLUGIN_ROOT}/references/play-specs.md` (plugin root, two directories above this skill) § Promotional
+content, each with a source
+link and a verified date.
 
 ## A/B Test Impact Thresholds
 

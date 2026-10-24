@@ -112,12 +112,13 @@ unused characters represent waste or intentional simplicity.
 
 **Check for:**
 
-- Screenshot count (minimum 5, ideal 8-10)
+- Screenshot count (minimum 5, ideal 8-10; Google Play caps at 8 per device type, so 8 captioned shots is full marks there)
+- Google Play aspect ratio: the upload rule is max 2:1 (long edge ≤ 2× short edge). Never dock points for a ratio within that. 16:9 / 9:16 at ≥ 1,080 px with 4+ shots is only the large-format eligibility recommendation: report a miss as an opportunity ("not eligible for large-format placements"), not as a defect. Specs: `${CLAUDE_PLUGIN_ROOT}/references/play-specs.md` (plugin root, two directories above this skill)
 - Caption/overlay text on screenshots (one message per screen, 5-7 words max)
 - First 3 screenshots (highest conversion impact on Apple)
-- Preview video presence and quality
+- Preview video presence and quality. Google Play may autoplay at most the first 30 s, muted, depending on device and surface: score whether the product is on screen within 10 s and whether on-screen copy works without sound. Do not penalise a short (<30 s) video; Google publishes no length guidance
 - Icon distinctiveness (no text in icon, bold shapes, stands out)
-- Feature graphic presence (Google Play - mandatory for featured placements)
+- Feature graphic presence (Google Play - required to publish)
 - Screenshot storytelling flow (do they tell a coherent story?)
 - Localized visual assets (for non-English markets)
 - Caption keywords (Apple - indexed since June 2025)
