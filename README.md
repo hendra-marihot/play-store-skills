@@ -1,0 +1,65 @@
+# play-store-skills
+
+Claude Code plugin with skills for shipping Android apps on Google Play: launch strategy, ASO listing audits, and a one-pass Google Play launch kit (listing copy, screenshots, feature graphic, promo video, release checklist, social content).
+
+## Skills
+
+| Skill | Use it when | Trigger phrases |
+|---|---|---|
+| `app-launch-kit` | A release build exists and you need everything Play asks for | "store listing", "Play Store assets", "promo video", "release checklist", "what do I need to publish" |
+| `aso` | You want a scored audit of a Google Play or App Store listing | "ASO audit", "optimize my app listing", or pasting a store URL |
+| `launch` | You need a go-to-market plan for a product, feature, or beta | "launch", "GTM plan", "launch checklist", "Product Hunt" |
+
+### app-launch-kit
+
+One pass produces a `store/` directory in the app repo: listing copy, up to 8 phone plus tablet screenshots rendered from a real ad-free build, feature graphic, 512 px icon, a portrait promo video under 30 s, a release checklist audited against the code, and launch posts for 8 platforms. Flutter/Android first; the HTML + ffmpeg pipeline is framework-agnostic.
+
+Prerequisites (macOS):
+
+- `adb` with a running emulator or device (capture)
+- Google Chrome at `/Applications/Google Chrome.app` (`record.mjs` drives it headless over CDP)
+- Node 22+ (`record.mjs` has no npm dependencies)
+- `ffmpeg`, `ffprobe`, `bc`
+- Python 3 with Pillow (`pip install pillow`) for `crop.py`
+
+**Background music is not bundled.** Drop any licensed ~30 s track at `store/src/bgm.m4a` in the app repo, or pass a path as the third argument to `scripts/build-promo.sh`. With neither, the promo renders silent. The path `skills/app-launch-kit/assets/store-src/bgm.m4a` is git-ignored so you can keep a local copy in this repo too.
+
+### aso
+
+Fetches a live listing, classifies brand maturity, scores six dimensions (title, description, visuals, ratings, metadata freshness, conversion signals) against `references/`, and outputs a prioritized action plan. Covers both Google Play and the Apple App Store.
+
+### launch
+
+ORB-framework (Owned, Rented, Borrowed channels) launch planning with a five-phase timeline. It is a general product-launch skill, not Play-specific. Its description mentions sibling skills `marketing-ideas` and `offers`, which are not part of this plugin.
+
+Both `aso` and `launch` read `.agents/product-marketing.md` (or `.claude/product-marketing.md`) from the target project before asking questions, if it exists.
+
+## Install
+
+As a marketplace:
+
+```
+/plugin marketplace add hendra-marihot/play-store-skills
+/plugin install play-store-skills@play-store-skills
+```
+
+For local development, point Claude Code at the checkout:
+
+```
+claude --plugin-dir /path/to/play-store-skills
+```
+
+## Layout
+
+```
+.claude-plugin/        plugin.json and marketplace.json
+skills/
+  app-launch-kit/      SKILL.md, scripts/, assets/store-src/, references/
+  aso/                 SKILL.md, references/, evals/
+  launch/              SKILL.md, evals/
+```
+
+## Development
+
+- `claude plugin validate .` checks the manifests and every SKILL.md frontmatter.
+- The `evals/evals.json` files under `aso` and `launch` use the skill-creator format (prompt + expected output). They are not in the `claude plugin eval` case format yet.

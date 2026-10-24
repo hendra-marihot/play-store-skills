@@ -1,0 +1,19 @@
+{
+  "name": "play-store-skills",
+  "version": "0.1.0",
+  "description": "Skills for shipping Android apps on Google Play: launch strategy, ASO listing audits, and a one-pass Play launch kit (listing copy, screenshots, feature graphic, promo video, release checklist, social content).",
+  "author": {
+    "name": "Hendra Marihot",
+    "email": "hendra.marihot@gmail.com"
+  },
+  "repository": "https://github.com/hendra-marihot/play-store-skills",
+  "keywords": [
+    "google-play",
+    "android",
+    "flutter",
+    "aso",
+    "app-store-optimization",
+    "launch",
+    "store-listing"
+  ]
+}

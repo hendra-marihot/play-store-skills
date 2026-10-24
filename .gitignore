@@ -1,0 +1,13 @@
+# Music track for app-launch-kit promos is not bundled (licensing).
+# Drop your own licensed file here locally; it stays out of git.
+skills/app-launch-kit/assets/store-src/bgm.m4a
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Local Claude Code overrides
+.claude/settings.local.json

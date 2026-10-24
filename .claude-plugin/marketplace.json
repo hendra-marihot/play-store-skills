@@ -1,0 +1,20 @@
+{
+  "name": "play-store-skills",
+  "owner": {
+    "name": "Hendra Marihot",
+    "email": "hendra.marihot@gmail.com"
+  },
+  "metadata": {
+    "description": "Google Play launch and ASO skills for Claude Code",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "play-store-skills",
+      "source": "./",
+      "description": "Launch strategy, ASO audits, and a one-pass Google Play launch kit.",
+      "version": "0.1.0",
+      "category": "productivity"
+    }
+  ]
+}
