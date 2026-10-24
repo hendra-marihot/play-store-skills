@@ -62,13 +62,13 @@
     {
       "id": 5,
       "prompt": "We only have 3 screenshots and no preview video. Does this really matter that much?",
-      "expected_output": "Should explain that screenshot count and video presence are heavily weighted in the Visual Assets dimension (25% of total score). Should cite specific data: Apple allows up to 10 screenshots per device with the first 3 visible in search, and 90% of users never scroll past the 3rd. Should note Apple screenshot captions are indexed for search since June 2025. Should cite the conversion benchmark: app preview video delivers +20-40% conversion lift on iOS (note Google Play autoplays only the first 30 s muted, so the product must be on screen within 10 s; there is no sourced Play lift figure). Should recommend adding 5-8 screenshots minimum with caption text, and a 15-30s preview video. Should flag fewer than 5 screenshots as an always-flag issue across all tiers.",
+      "expected_output": "Should explain that screenshot count and video presence are heavily weighted in the Visual Assets dimension (25% of total score). Should cite specific data: Apple allows up to 10 screenshots per device with the first 3 visible in search, and 90% of users never scroll past the 3rd. Should note Apple screenshot captions are indexed for search since June 2025. Should cite the conversion benchmark: app preview video delivers +20-40% conversion lift on iOS (note Google Play may autoplay only the first 30 s, muted, so the product must be on screen within 10 s; there is no sourced Play lift figure). Should recommend adding 5-8 screenshots minimum with caption text, and a 15-30s preview video. Should flag fewer than 5 screenshots as an always-flag issue across all tiers.",
       "assertions": [
         "Notes Visual Assets is 25% of score",
         "Cites first 3 screenshots are most important",
         "Mentions screenshot caption indexing (Apple, 2025)",
         "Cites video conversion lift benchmark",
-        "Notes Google Play autoplays only the first 30 s muted",
+        "Notes Google Play may autoplay only the first 30 s, muted",
         "Recommends specific screenshot count and video specs",
         "Flags <5 screenshots as always-flag issue"
       ],

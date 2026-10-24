@@ -81,8 +81,9 @@ Edit the card list in `store/src/render.sh`: one line per capture with title (`|
 break), sub-claim, device width (640 phone, 760 tablet). Pills and headlines are read without
 context: never a bare "NO ADS" / "FREE FOREVER" / "NO TRACKING" unless true for the whole app
 (see `references/listing-template.md` § scope every claim). Last phone card is usually a text-only
-claim (`text` helper). Render, contact-sheet, iterate. Play accepts 2-8 per device type at any
-ratio up to 2:1; the 1080×1920 frame also meets the 9:16 large-format recommendation. Ship 8.
+claim (`text` helper). Render, contact-sheet, iterate. Play needs 2 shots in total to publish and
+takes up to 8 per device type at any ratio up to 2:1; the 1080×1920 frame also meets the 9:16
+large-format recommendation. Ship 8.
 
 ## 5. Promo
 
@@ -94,9 +95,9 @@ $SKILL/scripts/build-promo.sh store/src/promo.html store/promo/promo-portrait-10
 ```
 
 Extract 7-9 frames with ffmpeg and inspect them. Staggered elements must appear late, not at
-frame zero. Under 30 seconds: WhatsApp Status splits longer clips, and Play autoplays only the
-first 30 s of the listing video, so this one file is both the social promo and the listing
-video. Product on screen within the first 10 s.
+frame zero. Under 30 seconds: WhatsApp Status splits longer clips, and Play autoplays at most
+the first 30 s of the listing video (muted, and only on some devices and surfaces), so this one
+file is both the social promo and the listing video. Product on screen within the first 10 s.
 
 ## 6. Listing copy
 

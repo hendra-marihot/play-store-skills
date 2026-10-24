@@ -243,10 +243,10 @@ verified dates and the required-vs-recommended split before docking points.
 - Prohibited on screenshots, feature graphic and video: "Best", "#1", "Top", "New", "Sale", "Million Downloads", any CTA ("Download now"), taglines over 20% of the image
 - Screenshots: min 2 across device types to publish, **max 8 per device type** (not 10 like Apple)
 - Screenshot hard rule: each side 320-3,840 px and long edge ≤ 2× short edge (max 2:1). Any ratio within that is valid
-- Screenshot recommendation: 16:9 / 9:16 at ≥ 1,080 px, 4+ shots (3 landscape for games) = eligible for large-format placements. **A miss is an opportunity, never a spec violation**
+- Screenshot recommendation: 16:9 / 9:16 at ≥ 1,080 px, 4+ shots (3 for games, landscape or portrait) = eligible for large-format placements. **A miss is an opportunity, never a spec violation**
 - Tablet screenshots are optional; "4+ at 1,080-7,680 px" is large-screen guidance
 - Feature graphic (1024x500, exact) is required to publish and is the video's cover image
-- Video: YouTube link, public or unlisted, ads off, not age-restricted. **The first 30 s autoplay muted**; Google publishes no length. Score the hook (product on screen within 10 s, copy that works muted), not the duration; a sub-30 s video is fine
+- Video: YouTube link, public or unlisted, ads off, not age-restricted. **May autoplay at most the first 30 s, muted**, depending on device, setting, network and surface; otherwise a play button sits over the feature graphic. Google publishes no length. Score the hook (product on screen within 10 s, copy that works muted), not the duration; a sub-30 s video is fine
 - Android Vitals affect discoverability: user-perceived crash ≥ 1.09% or ANR ≥ 0.47% overall, or ≥ 8% on one device model, over ~28 days
 - Store Listing Experiments: up to 2 variants; one default-graphics or up to 5 localised experiments at a time; no fixed minimum run (6-month auto-stop)
 - Custom Store Listings: up to 50; target countries, lapsed (28 days) and churned users, search keywords, ads traffic

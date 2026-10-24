@@ -12,7 +12,7 @@ Tick as you go. Anything unticked in **Blockers** means don't upload yet.
 - [ ] **UMP consent flow** before the first ad request (`grep -rn consent lib/`). Publish GDPR + US-state messages in AdMob → Privacy & messaging.
 - [ ] Real AdMob ids in the production build; none start with `ca-app-pub-3940256099942544` (Google test prefix).
 - [ ] R8 minify + shrink on release.
-- [ ] `targetSdk` meets Play's floor: API 36 for uploads since 2026-08-31. The floor moves every August; confirm the date in the plugin's `references/play-specs.md` § Target API before trusting this line.
+- [ ] `targetSdk` meets Play's current floor (check, don't assume; it moves every August): https://support.google.com/googleplay/android-developer/answer/11926878
 - [ ] No PII/usage data in release logs (`grep -rn "print(\|log(" lib`).
 - [ ] Screenshot/demo build flag can never be on in production (grep the flavor guard).
 
@@ -29,8 +29,8 @@ Tick as you go. Anything unticked in **Blockers** means don't upload yet.
 - [ ] Title / short / full description — `store/copy/listing-en.md`.
 - [ ] Icon 512 — `store/en/app_icon-512.png`.
 - [ ] Feature graphic 1024×500 — `store/en/feature-graphic.png`.
-- [ ] Screenshots phone ×8 at 1080×1920 (Play hard rule: 2-8 per type, long edge ≤ 2× short), tablet 7"/10" optional — `store/en/`. Pipeline: `store/src/capture.sh` → `store/src/render.sh`.
-- [ ] Listing video — `store/promo/*.mp4` (< 30 s; Play autoplays only the first 30 s). Upload to YouTube public or unlisted, ads/monetisation off, not age-restricted, embeddable. Paste the plain video URL: no playlist, no timecode.
+- [ ] Screenshots phone ×8 at 1080×1920 (Play hard rule: 2 in total to publish, up to 8 per type, long edge ≤ 2× short), tablet 7"/10" optional — `store/en/`. Pipeline: `store/src/capture.sh` → `store/src/render.sh`.
+- [ ] Listing video — `store/promo/*.mp4` (< 30 s; Play may autoplay only the first 30 s, muted). Upload to YouTube public or unlisted, ads/monetisation off, not age-restricted, embeddable. Paste the plain video URL: no playlist, no timecode.
 - [ ] Support email, developer contact, marketing opt-out.
 - [ ] Localised listings (only if the UI is localised).
 

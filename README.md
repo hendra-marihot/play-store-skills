@@ -63,5 +63,5 @@ skills/
 ## Development
 
 - `claude plugin validate .` checks the manifests and every SKILL.md frontmatter.
-- `references/play-specs.md` is the only place Google Play numbers live; skills link to it as `${CLAUDE_PLUGIN_ROOT}/references/play-specs.md`. Every row has a source link and a verified date. Re-verify a row older than six months against its link, then bump the date and the changelog.
+- `references/play-specs.md` is the source for Google Play numbers; skills link to it as `${CLAUDE_PLUGIN_ROOT}/references/play-specs.md` and carry short summaries of it (`aso` Key Facts and scoring criteria, the kit's listing template, release checklist, pipeline notes and `render.sh` comment). Every row has a source link and a verified date. Re-verify a row older than six months against its link, bump the date and the changelog, then grep `skills/` for the old value and update each summary.
 - The `evals/evals.json` files under `aso` and `launch` use the skill-creator format (prompt + expected output). They are not in the `claude plugin eval` case format yet.

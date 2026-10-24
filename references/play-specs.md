@@ -69,7 +69,7 @@ Some Play surfaces show recommended apps and games as large screenshots. To be e
 | Spec | Value | Status | Source | Verified |
 |---|---|---|---|---|
 | Apps | At least 4 screenshots at 1,080 px minimum: 16:9 landscape (≥ 1,920 × 1,080) or 9:16 portrait (≥ 1,080 × 1,920) | Recommended | [Assets][src-assets] | 2026-10-24 |
-| Games | At least 3 landscape 16:9 screenshots (≥ 1,920 × 1,080) | Recommended | [Assets][src-assets] | 2026-10-24 |
+| Games | At least 3 screenshots at 1,080 px minimum: 16:9 landscape (≥ 1,920 × 1,080) or 9:16 portrait (≥ 1,080 × 1,920) | Recommended | [Assets][src-assets] | 2026-10-24 |
 
 16:9 / 9:16 is this recommendation, not the upload rule. An audit reports a listing that misses it as "not eligible for large-format placements", never as a spec violation.
 
@@ -93,12 +93,13 @@ Some Play surfaces show recommended apps and games as large screenshots. To be e
 | Ads | Ads/monetisation disabled on the video | Required | [Assets][src-assets] | 2026-10-24 |
 | Age gate | Not age-restricted | Required | [Assets][src-assets] | 2026-10-24 |
 | Embedding | Embeddable on Google Play | Required | [Assets][src-assets] | 2026-10-24 |
-| Length | **No minimum or maximum is published.** "Keep your videos short and concise because only the first 30 seconds autoplays." | Recommended | [Assets][src-assets] | 2026-10-24 |
+| Length | **No minimum or maximum is published.** "Keep your videos short and concise because only the first 30 seconds autoplays." | Recommended |
+| Autoplay | Conditional: "Your preview video may autoplay inline with muted audio up to 30 seconds depending on the user device, setting, network connection, and surface area." When it does not, a play button is overlaid on the feature graphic. | Info | [Assets][src-assets] | 2026-10-24 |
 | Content | The actual in-app experience, with core features "as early as possible within the first 10 seconds"; at least 80% of the video representative of the user experience; limit title screens, logos, cutscenes and pre-rendered promo; no people interacting with the device; no time-sensitive taglines | Recommended | [Assets][src-assets] | 2026-10-24 |
 | Orientation | Landscape or portrait, both supported; no black bars beside a portrait video | Recommended | [Assets][src-assets] | 2026-10-24 |
 | Accessibility, localisation | Captions; on-screen copy that works muted (autoplay is muted); localised UI, taglines and audio per market; a high-quality YouTube thumbnail | Recommended | [Assets][src-assets] | 2026-10-24 |
 
-Plugin rule, shared by both skills: the listing video is the kit's portrait promo (under 30 s, product on screen within the first few seconds). That length sits inside the autoplay window, so nothing is lost to the 30-second cut-off. The audit does not penalise a short video and does not describe Play video as non-autoplaying; the first 30 seconds autoplay muted.
+Plugin rule, shared by both skills: the listing video is the kit's portrait promo (under 30 s, product on screen within the first few seconds). That length sits inside the autoplay window, so nothing is lost to the 30-second cut-off. The audit does not penalise a short video and does not describe Play video as non-autoplaying: it may autoplay muted for up to 30 s, depending on device, setting, network and surface, and otherwise shows a play button over the feature graphic.
 
 ## 4. Android vitals thresholds
 
@@ -117,7 +118,7 @@ Play generally evaluates the last 28 days of data and may act sooner on a spike.
 |---|---|---|---|---|
 | New apps and app updates (phone, tablet) | Android 15 (API 35) | 2025-08-31 | [TargetAPI][src-target] | 2026-10-24 |
 | New apps and app updates (phone, tablet) | Android 16 (API 36) | 2026-08-31; extension to 2026-11-01 on request in Play Console | [TargetAPI][src-target] | 2026-10-24 |
-| Existing apps that are not updated | API 35 or higher to stay available to new users on newer devices | — | [TargetAPI][src-target] | 2026-10-24 |
+| Existing apps that are not updated | API 35 or higher to stay available to new users on newer devices | 2026-08-31 | [TargetAPI][src-target] | 2026-10-24 |
 | Wear OS | API 34, then API 35 | 2025-08-31, then 2026-08-31 | [TargetAPI][src-target] | 2026-10-24 |
 | Android TV | API 34 | 2025-08-31 | [TargetAPI][src-target] | 2026-10-24 |
 | Android Automotive OS | API 34, then API 35 | 2025-08-31, then 2026-08-31 | [TargetAPI][src-target] | 2026-10-24 |
@@ -163,10 +164,12 @@ Corrected against Google's pages:
 - Phone screenshot aspect ratio. Was "16:9 or 9:16 required". The requirement is max 2:1; 16:9 / 9:16 at ≥ 1,080 px is the large-format recommendation.
 - Tablet screenshots. Was "min 4 required". Tablets are optional; "minimum of 4" and 1,080–7,680 px are large-screen guidance.
 - Listing video length. Was "30 s to 2 min recommended". Google publishes no length; it says keep it short because only the first 30 s autoplay.
-- Listing video autoplay. Was "does not autoplay". The first 30 seconds autoplay, muted.
+- Listing video autoplay. Was "does not autoplay". It may autoplay muted for up to 30 s, depending on device, setting, network and surface.
 - Store listing experiments. Was "up to 3 variants, run 7+ days, first-time installers". The page says up to 2 variants, no fixed minimum with a 6-month auto-stop, and click metrics.
 - Promotional content durations. Was "offers up to 28 days, major update max 1 week". The page says events max 4 weeks, major update fixed 28 days, pre-registration announcement 1 week.
 - Target API floor. Now carries dates; was undated.
+
+Review fixes on PR #6, same date: the games large-format row gained the 9:16 portrait alternative Google lists; the existing-apps target API row gained its 2026-08-31 date; autoplay wording changed from "autoplays" to Google's conditional "may autoplay".
 
 Dropped as unsourced (no Google page states them):
 

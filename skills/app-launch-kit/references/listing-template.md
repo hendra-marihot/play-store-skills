@@ -53,6 +53,6 @@ the kit renders, and why it passes:
 |---|---|---|
 | Icon | `app_icon-512.png`, 512×512 PNG with alpha | Required; ≤ 1 MB; full-bleed square, Play rounds it |
 | Feature graphic | `feature-graphic.png`, 1024×500 | Required to publish; doubles as the video's cover image |
-| Phone screenshots | 8 × 1080×1920 PNG | Hard rule: 2-8 per type, 320-3840 px per side, long edge ≤ 2× short. 1080×1920 also meets the 9:16 ≥ 1080 px large-format recommendation (4+ shots). Never upload raw 1080×2424 captures: 2.24:1 fails the 2:1 rule |
+| Phone screenshots | 8 × 1080×1920 PNG | Hard rule: 2 in total to publish, up to 8 per type, 320-3840 px per side, long edge ≤ 2× short. 1080×1920 also meets the 9:16 ≥ 1080 px large-format recommendation (4+ shots). Never upload raw 1080×2424 captures: 2.24:1 fails the 2:1 rule |
 | 7"/10" tablet | phone captures re-framed at `dw=760`, 1080×1920 | Optional on Play; Google's large-screen guidance is 4+ shots, 16:9 or 9:16, 1080-7680 px |
-| Video | YouTube URL of `store/promo/*.mp4` | Required: public or unlisted, ads off, no age gate, embeddable. No length rule; the first 30 s autoplay muted, so the < 30 s promo is the listing video as-is |
+| Video | YouTube URL of `store/promo/*.mp4` | Required: public or unlisted, ads off, no age gate, embeddable. No length rule; Play may autoplay up to the first 30 s, muted, so the < 30 s promo is the listing video as-is |
