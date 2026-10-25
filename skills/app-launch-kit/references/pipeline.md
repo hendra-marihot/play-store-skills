@@ -36,4 +36,11 @@ Play screenshots must not show ads, and a fresh install shows empty screens. Sol
 
 ## Requirements
 
-Chrome at `/Applications/Google Chrome.app`, Node 22+ (global WebSocket), ffmpeg, python3 + Pillow, `sips` (macOS), adb (`$ANDROID_HOME/platform-tools`, default `~/Library/Android/sdk`).
+Run `scripts/doctor.sh` first: it checks everything below, names what is missing (exit 1) or confirms all present (exit 0). No script depends on a fixed install path; each tool is found in this order:
+
+- **Chrome / Chromium** (`record.mjs`, `render.sh`): `$CHROME` (path or command name), then `$CHROME_PATH`, then the first of `google-chrome`, `google-chrome-stable`, `chromium`, `chromium-browser`, `chrome` on PATH, then on macOS the app bundle located via Spotlight (`mdfind`). Set `CHROME` when Spotlight is off or to pick another Chromium build.
+- **Node 22+** (`record.mjs`; global WebSocket, no npm dependencies).
+- **ffmpeg with libx264, ffprobe, bc** (`build-promo.sh`).
+- **python3 + Pillow** (`crop.py`, 512 px icon). Without Pillow the icon falls back to ImageMagick (`magick`, then `convert`); `crop.py` has no fallback.
+- **adb** (`capture.sh`): on PATH, else `$ANDROID_HOME/platform-tools`, else `$ANDROID_SDK_ROOT/platform-tools`.
+- **Voice profile** (optional): `$VOICE_FILE`, default `~/.claude/voice.md`. Listing copy and social content match it when present.

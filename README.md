@@ -14,13 +14,13 @@ Claude Code plugin with skills for shipping Android apps on Google Play: launch 
 
 One pass produces a `store/` directory in the app repo: listing copy, up to 8 phone plus tablet screenshots rendered from a real ad-free build, feature graphic, 512 px icon, a portrait promo video under 30 s, a release checklist audited against the code, and launch posts for 8 platforms. Flutter/Android first; the HTML + ffmpeg pipeline is framework-agnostic.
 
-Prerequisites (macOS):
+Prerequisites (macOS or Linux). `skills/app-launch-kit/scripts/doctor.sh` checks all of them and names what is missing:
 
-- `adb` with a running emulator or device (capture)
-- Google Chrome at `/Applications/Google Chrome.app` (`record.mjs` drives it headless over CDP)
+- Google Chrome or Chromium: `$CHROME`, `$CHROME_PATH`, PATH, or the macOS app bundle via Spotlight (`record.mjs` and `render.sh` drive it headless)
 - Node 22+ (`record.mjs` has no npm dependencies)
-- `ffmpeg`, `ffprobe`, `bc`
-- Python 3 with Pillow (`pip install pillow`) for `crop.py`
+- `ffmpeg` with libx264, `ffprobe`, `bc`
+- Python 3 with Pillow (`pip install pillow`) for `crop.py` and the 512 px icon; ImageMagick works as the icon fallback
+- `adb` on PATH or via `$ANDROID_HOME` / `$ANDROID_SDK_ROOT`, with a running emulator or device (capture)
 
 **Background music is not bundled.** Drop any licensed ~30 s track at `store/src/bgm.m4a` in the app repo, or pass a path as the third argument to `scripts/build-promo.sh`. With neither, the promo renders silent. The path `skills/app-launch-kit/assets/store-src/bgm.m4a` is git-ignored so you can keep a local copy in this repo too.
 

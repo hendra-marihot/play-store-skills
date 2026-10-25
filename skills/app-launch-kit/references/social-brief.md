@@ -7,7 +7,7 @@ Output: `social-content/<app>-launch/`, one file per platform plus `summary.md`.
 - Product one-liner + positioning sentence.
 - Platform, price model, ads/IAP, store.
 - Feature list, five to eight bullets, with the one or two numbers that make the product concrete.
-- Voice file (`~/.claude/voice.md`, if present) and which mode: product (launch) vs personal (weekend project).
+- Voice file (`$VOICE_FILE`, default `~/.claude/voice.md`; drop this field when there is none) and which mode: product (launch) vs personal (weekend project).
 - Facts sources: spec file, listing copy, the code file for any headline formula.
 - Assets with exact paths and dimensions: cards (carousel-ready), promo video (length, portrait, bgm, no voiceover, beat list with timings), feature graphic.
 - Store link placeholder `[PLAY LINK]`.

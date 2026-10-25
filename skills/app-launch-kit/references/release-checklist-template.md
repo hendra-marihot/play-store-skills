@@ -23,7 +23,7 @@ Tick as you go. Anything unticked in **Blockers** means don't upload yet.
 - [ ] **16 KB page size** (dated rule: `play-specs.md` § 5 "Native code" at the plugin root; source https://developer.android.com/guide/practices/page-sizes). Every 64-bit native library in the AAB must have its ELF `LOAD` segments aligned to 16 KB. Pure Dart/Kotlin/Java is unaffected, but the Flutter engine, ad and analytics SDKs and any NDK dependency ship `.so` files. If an `android-16kb-compliant` skill is installed, run it; otherwise unpack the bundle and check each 64-bit library:
 
   ```bash
-  READELF="${READELF:-$(ls -d "${ANDROID_HOME:-$HOME/Library/Android/sdk}"/ndk/*/toolchains/llvm/prebuilt/*/bin/llvm-readelf 2>/dev/null | tail -n 1)}"   # or READELF=/path/to/GNU/readelf
+  READELF="${READELF:-$(ls -d "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"/ndk/*/toolchains/llvm/prebuilt/*/bin/llvm-readelf "$HOME/Library/Android/sdk"/ndk/*/toolchains/llvm/prebuilt/*/bin/llvm-readelf 2>/dev/null | tail -n 1)}"   # NDK on macOS or Linux; or READELF=/path/to/GNU/readelf
   [ -x "$READELF" ] || echo "no readelf found: install the NDK or set READELF" >&2
   LIB=/tmp/aab-lib; unzip -q -o build/app/outputs/bundle/release/app-release.aab 'base/lib/*' -d "$LIB"
   find "$LIB" \( -path '*/arm64-v8a/*' -o -path '*/x86_64/*' \) -name '*.so' | while read -r so; do
