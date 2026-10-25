@@ -27,7 +27,10 @@ Rules: sentences under 20 words, no hedging, no competitor names, no "#1" claims
 **Scope every claim to where it is true.** An ad-funded app never gets a bare "NO ADS" / "AD-FREE" label, a
 freemium app never gets "FREE FOREVER", an app with analytics never gets "NO TRACKING". Bind the claim to its
 scope in the same phrase ("ads pause while you focus", "free, no Pro tier"). Grep every pill, headline, and
-social line for the unscoped version before shipping; Play review and Reddit both check.
+social line for the unscoped version before shipping; Play review and Reddit both check. On Play screenshots,
+the feature graphic and the video, price and promo words are out even when true ("free" included), as are
+ranking and call-to-action copy: `${CLAUDE_PLUGIN_ROOT}/references/play-specs.md` § 2.1, enforced by
+`scripts/lint-cards.py`. Scoped price claims belong in the description.
 
 ## Bahasa Indonesia listing (`store/copy/listing-id.md`)
 

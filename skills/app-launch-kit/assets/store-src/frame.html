@@ -18,8 +18,17 @@
 <div class="device"><img id="screen" src=""></div>
 <script>
   const q = new URLSearchParams(location.search);
-  document.getElementById('title').innerHTML = (q.get('title') || '').replace(/\|/g, '<br>');
+  // Title lines are text nodes split on '|' (never innerHTML: the query string is untrusted input).
+  const setLines = (el, s) => (s || '').split('|').forEach((line, i) => { if (i) el.appendChild(document.createElement('br')); el.appendChild(document.createTextNode(line)); });
+  setLines(document.getElementById('title'), q.get('title'));
   document.getElementById('sub').textContent = q.get('sub') || '';
   document.getElementById('screen').src = q.get('img');
   const dw = q.get('dw'); if (dw) document.getElementById('screen').style.width = dw + 'px';
+  // Caption share of the image, read by scripts/lint-cards.py --measure (Play: taglines at most 20%).
+  // Measured once the web font has settled: the fallback font wraps differently and would give a wrong figure.
+  addEventListener('load', () => document.fonts.ready.then(() => {
+    const html = document.documentElement;
+    html.dataset.captionPct = (document.querySelector('.caption').getBoundingClientRect().bottom / document.body.offsetHeight * 100).toFixed(1);
+    html.dataset.captionFont = [...document.fonts].some(f => f.status === 'loaded') ? 'webfont' : 'fallback';
+  }));
 </script>

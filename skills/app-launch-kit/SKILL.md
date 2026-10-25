@@ -85,17 +85,29 @@ state, or a notification icon; if the clock or the gesture pill is still visible
 ## 4. Cards
 
 Edit the card list in `store/src/render.sh`: one line per capture with title (`|` for a line
-break), sub-claim, device width (640 phone, 760 tablet). Pills and headlines are read without
-context: never a bare "NO ADS" / "FREE FOREVER" / "NO TRACKING" unless true for the whole app
-(see `references/listing-template.md` § scope every claim). Last phone card is usually a text-only
-claim (`text` helper). Render, contact-sheet, iterate. Play needs 2 shots in total to publish and
-takes up to 8 per device type at any ratio up to 2:1; the 1080×1920 frame also meets the 9:16
-large-format recommendation. Ship 8.
+break), sub-claim, device width (640 phone, 760 tablet). Last phone card is usually a text-only
+claim (`text` helper). Pills are feature labels, never CTAs or price claims: Play's asset guidance
+bars ranking, award, price, promo and call-to-action wording on screenshots, the feature graphic
+and the video (term table: `${CLAUDE_PLUGIN_ROOT}/references/play-specs.md` § 2.1). Pills and
+headlines are also read without context: never a bare "NO ADS" / "NO TRACKING" unless true for
+the whole app (see `references/listing-template.md` § scope every claim). Lint, then render:
+
+```bash
+$SKILL/scripts/lint-cards.py store/src && store/src/render.sh store/raw/en store/en
+```
+
+The lint prints file, line, field and term; fix the copy, not the table. `# lint-allow: new` on a
+card line is for a term that is part of the app's own name or UI, never for price or CTA copy.
+`--measure` renders each `card` caption headless and fails above Play's 20% tagline guideline.
+Contact-sheet, iterate. Play needs 2 shots in total to publish and takes up to 8 per device type
+at any ratio up to 2:1; the 1080×1920 frame also meets the 9:16 large-format recommendation. Ship 8.
 
 ## 5. Promo
 
 Edit the `CONTENT` block at the bottom of `store/src/promo.html`: `BRAND` strings, `SHOTS`
-(reuse the captures), `WALL` chips. Preview in Chrome (`open store/src/promo.html`; `xdg-open` on Linux), then:
+(reuse the captures), `WALL` chips. This file is the listing video, so the § 4 wording rule
+applies; `lint-cards.py store/src` scans the `CONTENT` strings too. Preview in Chrome
+(`open store/src/promo.html`; `xdg-open` on Linux), then:
 
 ```bash
 $SKILL/scripts/build-promo.sh store/src/promo.html store/promo/promo-portrait-1080x1920.mp4
@@ -132,6 +144,8 @@ what was skipped and why. Do not commit unless asked.
 ## Bundled files
 
 - `scripts/doctor.sh` dependency check: names every missing tool, exits non-zero until all are present
+- `scripts/lint-cards.py [store/src | render.sh | *.html] [--measure]` wording gate: exits non-zero on
+  any play-specs § 2.1 term in card, feature-graphic, end-card or promo copy
 - `scripts/record.mjs` headless-Chrome frame recorder (CDP, deterministic seek)
 - `scripts/build-promo.sh <promo.html> <out.mp4> [bgm|none]`
 - `scripts/crop.py <in> <out> <top> <bottom>`

@@ -11,8 +11,8 @@
   --c2: #8FD8CB;
   --c3: #9C7DC9;
   --c4: #EF6B3A;
-  --chip: #2E9C8F;      /* sticker/CTA pill fill */
-  --chip-ink: #FBF3E4;  /* sticker text */
+  --chip: #2E9C8F;      /* label pill fill: feature labels only, never CTA or price copy (play-specs § 2.1) */
+  --chip-ink: #FBF3E4;  /* label pill text */
   --stroke: 9px;        /* headline outline width; 0 for a flat look */
   --shadow: 8px;        /* hard offset shadow; 0 for flat */
   --radius: 48px;       /* device frame corner */

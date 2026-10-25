@@ -2,6 +2,9 @@
 # Renders Play listing cards from cropped device captures.
 # Usage: render.sh <raw-capture-dir> <out-dir>
 # Edit the card list below: card <out> <raw.png> "<title|line2>" "<sub>" <device-width>
+# Copy rule: titles, subs and chips are feature labels. No price, promo, ranking, award or call-to-action
+# wording on them (Play's asset guidance; term table: references/play-specs.md § 2.1 at the plugin root).
+# Gate before rendering: <plugin>/skills/app-launch-kit/scripts/lint-cards.py <this directory>
 # Chrome: $CHROME, then $CHROME_PATH, then PATH (google-chrome, chromium, ...), then the
 # macOS app bundle via Spotlight. Icon: Pillow, else ImageMagick. scripts/doctor.sh checks both.
 set -euo pipefail
@@ -45,7 +48,7 @@ PY
 #      large-format recommendation, not a requirement. Source rows: references/play-specs.md at the plugin root) ----
 card phone-1-home.png   home.png   "Headline|two lines" "Sub-claim under 60 chars" 640
 card phone-2-x.png      x.png      "Headline"           "Sub-claim"                640
-text phone-8-claim.png "100%|OFFLINE" "No account. No cloud." "FREE FOREVER"
+text phone-8-claim.png "WORKS|OFFLINE" "No account needed" "ON-DEVICE"
 # ---- tablet 7"/10" (optional on Play; reuse phone captures, wider device) ----
 card tablet7-1-home.png home.png "Headline" "Built for big screens too" 760
 for f in 1-home; do [ -f "$OUT/tablet7-$f.png" ] && cp "$OUT/tablet7-$f.png" "$OUT/tablet10-$f.png"; done
