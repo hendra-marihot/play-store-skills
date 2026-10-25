@@ -55,7 +55,8 @@ claude --plugin-dir /path/to/play-store-skills
 .claude-plugin/        plugin.json and marketplace.json
 references/            play-specs.md: Google Play limits, asset specs, prohibitions, vitals, targetSdk floor (shared by aso and app-launch-kit)
 skills/
-  app-launch-kit/      SKILL.md, scripts/, assets/store-src/, references/
+  app-launch-kit/      SKILL.md, scripts/, assets/store-src/, references/, examples/sample-app/
+tests/                 unittest suite: insets parser, author-reference guard, script syntax
   aso/                 SKILL.md, references/, evals/
   launch/              SKILL.md, evals/
 ```
@@ -63,5 +64,7 @@ skills/
 ## Development
 
 - `claude plugin validate .` checks the manifests and every SKILL.md frontmatter.
+- `python3 -m unittest discover -s tests -v` runs the tests: the `insets.py` crop detection, a guard that no author-specific project names or app vocabulary are in `skills/`, a guard that every external tool is referenced as "if … installed", and syntax checks for every bundled script.
+- `skills/app-launch-kit/examples/sample-app/` is a worked example for a fictional app. Keep it in step with the templates when they change; it is what a first-time user compares their output against.
 - `references/play-specs.md` is the source for Google Play numbers; skills link to it as `${CLAUDE_PLUGIN_ROOT}/references/play-specs.md` and carry short summaries of it (`aso` Key Facts and scoring criteria, the kit's listing template, release checklist, pipeline notes and `render.sh` comment). Every row has a source link and a verified date. Re-verify a row older than six months against its link, bump the date and the changelog, then grep `skills/` for the old value and update each summary.
 - The `evals/evals.json` files under `aso` and `launch` use the skill-creator format (prompt + expected output). They are not in the `claude plugin eval` case format yet.

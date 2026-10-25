@@ -3,9 +3,9 @@
 
 Usage: crop.py <in.png> <out.png> <top> <bottom>
 
-The app draws edge to edge, so the system bars sit on top of the game's own
-background — cropping is about removing the clock and the gesture pill, not
-about finding a letterbox.
+Edge-to-edge apps draw their own background under the system bars, so cropping
+is about removing the clock and the gesture pill, not about finding a letterbox.
+capture.sh passes the bar heights it detected (see insets.py).
 """
 import sys
 from PIL import Image

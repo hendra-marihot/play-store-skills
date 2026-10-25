@@ -126,6 +126,14 @@ Play generally evaluates the last 28 days of data and may act sooner on a spike.
 
 As of the verified date the floor for a new phone or tablet upload is API 36. Google moves it every year around 31 August; re-check the page before each release.
 
+### Native code: 16 KB page size
+
+| Who | Requirement | From | Source | Verified |
+|---|---|---|---|---|
+| New apps and app updates that target Android 15 (API 35) or higher | Must support 16 KB page sizes on 64-bit devices: every 64-bit native library (`arm64-v8a`, `x86_64`) built with 16 KB-aligned ELF `LOAD` segments and packaged uncompressed with 16 KB zip alignment (AGP 8.5.1+ does the packaging) | 2025-11-01 | [PageSizes][src-pagesizes] | 2026-10-25 |
+
+Apps with no native code are unaffected, but native code arrives through SDKs too (the Flutter engine, ads, analytics, databases). Google's checker is `check_elf_alignment.sh`; the launch kit's release checklist carries an equivalent `readelf` loop.
+
 ## 6. Store listing experiments
 
 | Spec | Value | Source | Verified |
@@ -156,6 +164,10 @@ As of the verified date the floor for a new phone or tablet upload is API 36. Go
 | Eligibility | New and noteworthy user-facing updates, events or offers; evergreen or routine content is rejected. Content review usually completes within 24 hours | [PromoReview][src-promo-review] | 2026-10-24 |
 
 ## Changelog
+
+### 2026-10-25: native code row (PR #8 review)
+
+- Added § 5 "Native code: 16 KB page size": new apps and updates targeting Android 15+ must support 16 KB pages on 64-bit devices from 2025-11-01. The rule and date were previously stated only in the launch kit's release checklist, outside the re-verify sweep.
 
 ### 2026-10-24: consolidated from the per-skill copies (issue #1)
 
@@ -188,6 +200,7 @@ Dropped as unsourced (no Google page states them):
 [src-metadata]: https://support.google.com/googleplay/android-developer/answer/9898842
 [src-vitals]: https://support.google.com/googleplay/android-developer/answer/9844486
 [src-target]: https://support.google.com/googleplay/android-developer/answer/11926878
+[src-pagesizes]: https://developer.android.com/guide/practices/page-sizes
 [src-search]: https://support.google.com/googleplay/android-developer/answer/4448378
 [src-experiments]: https://support.google.com/googleplay/android-developer/answer/6227309
 [src-csl]: https://support.google.com/googleplay/android-developer/answer/9867158

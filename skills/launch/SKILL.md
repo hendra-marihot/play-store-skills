@@ -345,6 +345,8 @@ Even small changelog updates remind customers your product is evolving. This bui
 
 ## Related Skills
 
+These come from the marketing skill pack this skill was taken from and are not part of this plugin. Use one only if it is installed; nothing above depends on them.
+
 - **marketing-ideas**: For additional launch tactics (#22 Product Hunt, #23 Early Access Referrals)
 - **emails**: For launch and onboarding email sequences
 - **cro**: For optimizing launch landing pages
