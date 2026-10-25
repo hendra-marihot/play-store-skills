@@ -312,6 +312,8 @@ the app's brand maturity tier — they may be deliberate choices for Dominant ap
 
 ## Related Skills
 
+These come from the marketing skill pack this skill was taken from and are not part of this plugin. Use one only if it is installed; nothing above depends on them.
+
 - **cro**: For optimizing the conversion of web-based landing pages that drive app installs
 - **ad-creative**: For creating App Store and Google Play ad creatives
 - **analytics**: For setting up install attribution and in-app event tracking

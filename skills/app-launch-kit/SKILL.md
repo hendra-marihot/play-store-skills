@@ -40,7 +40,8 @@ skill); never restate its numbers here. Paths below are relative to the repo roo
 - Brand tokens: colours, font, radius, shadow style. Source: the theme module. Map them onto
   the `:root` block in `store/src/shared.css`.
 - Icon PNG (≥512). Voice profile (`~/.claude/voice.md` if present).
-- A previous project's `store/` as a worked example if one is on disk (`pocket_tools`, `rotmeter`).
+- `$SKILL/examples/sample-app/`: a stripped-down kit for a fictional app, the shape every output
+  below should take. Read it once before writing anything; copy its structure, never its claims.
 - Existing build flavours: is there an ad-free screenshot flavour or flag? Is there demo data?
 
 ## 1. Scaffold
@@ -72,8 +73,10 @@ each screen to learn tap coordinates.
 ## 3. Capture
 
 Edit `store/src/capture.sh`: PKG, activity, one `shot <name>` per card, taps/swipes between.
-Run it, then build a contact sheet of `store/raw/en/*.png` and look at it. Re-shoot anything
-with a cut-off button, an empty state, or a notification icon.
+It prints the display size and the crop it detected from the system-bar insets. Build a contact
+sheet of `store/raw/en/*.png` and look at it. Re-shoot anything with a cut-off button, an empty
+state, or a notification icon; if the clock or the gesture pill is still visible, rerun with
+`CROP_TOP=<px> CROP_BOTTOM=<px>`.
 
 ## 4. Cards
 
@@ -113,8 +116,8 @@ Record what you found under Notes. An unticked box with a reason beats a false t
 
 ## 8. Social content
 
-Follow `references/social-brief.md`. Prefer the installed `generate-social-content`
-command; otherwise write the eight files yourself. Align placeholder numbers, add `summary.md`.
+Follow `references/social-brief.md`. If a `generate-social-content` command is installed, hand it the brief;
+otherwise write the eight files yourself to the structure in the brief. Align placeholder numbers, add `summary.md`.
 
 ## 9. Report
 
@@ -128,7 +131,9 @@ what was skipped and why. Do not commit unless asked.
 - `scripts/build-promo.sh <promo.html> <out.mp4> [bgm|none]`
 - `scripts/crop.py <in> <out> <top> <bottom>`
 - `assets/store-src/` shared.css · frame.html · card.html · feature.html · endcard.html ·
-  promo.html · render.sh · capture.sh
+  promo.html · render.sh · capture.sh · insets.py · crop.py
+- `examples/sample-app/` worked example for a fictional app: listing copy (en, id), audited
+  checklist, the edited template blocks, one social file and the calendar
 - `bgm.m4a` is **not bundled** (licensing). Put any licensed ~30s track at `store/src/bgm.m4a`
   or pass its path as the third argument to `build-promo.sh`; it is looped, trimmed and faded.
   With no file the promo renders silent.

@@ -5,18 +5,18 @@
 Play screenshots must not show ads, and a fresh install shows empty screens. Solve both in the app, not in Photoshop:
 
 - A dedicated flavor/flag (`screenshots` flavor, or `--dart-define=SCREENSHOT_MODE=true`) that (a) disables every ad load in the ads facade, (b) grants rewarded unlocks instantly, (c) feeds deterministic demo data through the same data-access seam production uses.
-- Demo data lives in one file (`lib/platform/demo_<source>.dart` or similar): fixed tables, no randomness, a comment on what the numbers produce on screen ("Sat = 101m → score 74"). Guard every call site with one `if (demo)` line. Leave one test that pins the headline number.
+- Demo data lives in one file (`lib/platform/demo_<source>.dart` or similar): fixed tables, no randomness, a comment on what the numbers produce on screen ("Tue = 6 of 8 glasses → 75 %"). Guard every call site with one `if (demo)` line. Leave one test that pins the headline number.
 - Anything that anchors to install day (streaks, "first day" logic) needs a demo bypass too, or history hides.
 - Grant runtime permissions over adb (`pm grant <pkg> android.permission.POST_NOTIFICATIONS`) so permission-health screens show green.
 
 ## Emulator hygiene
 
-- Pixel-class AVD, 1080×2424 @420dpi is the current default. `adb shell wm size` to confirm.
+- Any Pixel-class AVD in portrait. `capture.sh` reads the display size and density (`adb shell wm size`, `wm density`) and the status / navigation bar insets (`dumpsys window displays`, parsed by `insets.py`), prints all of them, and crops exactly the bar bands. The templates were tuned on 1080×2424 @ 420 dpi, where that crop is 100 / 70 px; other sizes work because every card re-frames the capture at a fixed device width.
 - Status bar via SystemUI demo mode (already in `capture.sh`): fixed clock 9:00, full battery, wifi with `-e fully true` (else a "!" shows), no notification icons. `exit` at the end.
 - `pm clear` then relaunch gives a deterministic onboarding start every run.
 - Tap coordinates: take a screencap, read positions off it (Read tool shows scaled coordinates; multiply back). Cold-launch between flows instead of counting back presses.
 - Buttons hidden under a floating nav: `swipe_up` before the shot.
-- Crop with `crop.py <in> <out> <top> <bottom>`: strip the clock and gesture pill only. Edge-to-edge apps draw their own bar colour under the status bar, so a small extra band of app-bar colour is fine.
+- Crop with `crop.py <in> <out> <top> <bottom>`: strip the clock and gesture pill only. `capture.sh` passes the detected insets; `CROP_TOP=<px> CROP_BOTTOM=<px> capture.sh …` overrides them when the contact sheet still shows a clock or pill, or when `insets.py` warns that it fell back to the scaled defaults. Edge-to-edge apps draw their own bar colour under the status bar, so a small extra band of app-bar colour is fine.
 
 ## Cards
 
@@ -36,4 +36,4 @@ Play screenshots must not show ads, and a fresh install shows empty screens. Sol
 
 ## Requirements
 
-Chrome at `/Applications/Google Chrome.app`, Node 22+ (global WebSocket), ffmpeg, python3 + Pillow, `sips` (macOS), adb in `~/Library/Android/sdk/platform-tools`.
+Chrome at `/Applications/Google Chrome.app`, Node 22+ (global WebSocket), ffmpeg, python3 + Pillow, `sips` (macOS), adb (`$ANDROID_HOME/platform-tools`, default `~/Library/Android/sdk`).
