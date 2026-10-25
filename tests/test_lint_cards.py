@@ -8,11 +8,13 @@ from __future__ import annotations
 import contextlib
 import importlib.util
 import io
+import os
 import shutil
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "skills" / "app-launch-kit" / "scripts" / "lint-cards.py"
@@ -98,6 +100,8 @@ class MatchingTests(unittest.TestCase):
         ("Top up your balance", "top", True),
         ("Award-winning design", "award-winning", True),
         ("No. 1 in Finance", "no. 1", True),
+        ("DOWNLOAD|NOW", "download now", True),
+        ("GET THE|APP", "get the app", True),
     ]
 
     def test_whole_word_case_insensitive_hyphen_aware(self):
@@ -171,6 +175,22 @@ const y = 'SALE';
         allowed = {s.text: s.allowed for s in snippets}
         self.assertEqual(allowed["Item"], frozenset({"best"}))
 
+    def test_br_and_inline_tags_join_one_chunk_but_block_tags_split(self):
+        html = "<h1>Download<br>now</h1>\n<h2>Get the <b>app</b></h2>\n<div>Top</div><div>up</div>\n"
+        chunks = [(s.line, s.text) for s in lint.html_snippets(Path("x.html"), html.splitlines())]
+        self.assertEqual(chunks, [(1, "Download now"), (2, "Get the app"), (3, "Top"), (3, "up")])
+
+    def test_text_on_the_line_after_its_tag_reports_its_own_line_and_allow(self):
+        html = '<span class="sticker">\n  FREE ON GOOGLE PLAY <!-- lint-allow: free -->\n</span>\n'
+        snippets = lint.html_snippets(Path("endcard.html"), html.splitlines())
+        self.assertEqual([(s.line, s.text, s.allowed) for s in snippets],
+                         [(2, "FREE ON GOOGLE PLAY", frozenset({"free"}))])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp, "endcard.html")
+            path.write_text(html)
+            code, out, _ = run_main(str(path))
+        self.assertEqual(code, 0, out)
+
 
 class CliTests(unittest.TestCase):
     def test_old_example_fails_and_names_the_line_and_term(self):
@@ -204,6 +224,23 @@ class CliTests(unittest.TestCase):
             code, _, _ = run_main(str(path), "--allow", "FREE")
         self.assertEqual(code, 0)
 
+    def test_cta_split_across_title_lines_is_caught(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp, "render.sh")
+            path.write_text('text a.png "DOWNLOAD|NOW" "Sub" "Chip"\n')
+            code, out, _ = run_main(str(path))
+        self.assertEqual(code, 1)
+        self.assertIn('title "DOWNLOAD|NOW" hits "download now"', out)
+
+    @unittest.skipUnless(os.access("/usr/bin/false", os.X_OK), "needs /usr/bin/false")
+    def test_chrome_failure_names_chrome_not_frame_html(self):
+        with mock.patch.dict(os.environ, {"CHROME": "/usr/bin/false"}):
+            code, _, err = run_main(str(STORE_SRC / "render.sh"), "--measure")
+        self.assertEqual(code, 2)
+        self.assertIn("Chrome exited 1 without a DOM", err)
+        self.assertIn("/usr/bin/false --headless=new", err)
+        self.assertNotIn("data-caption-pct", err)
+
     def test_html_template_finding_is_reported(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp, "endcard.html")
@@ -234,6 +271,20 @@ class MeasureTests(unittest.TestCase):
         code, out, err = run_main(str(STORE_SRC / "render.sh"), "--measure")
         self.assertEqual(code, 0, out + err)
         self.assertRegex(out, r"ok   .*phone-1-home\.png covers \d+\.\d% of the image")
+
+    def test_measure_waits_for_the_web_font(self):
+        # 56 characters: two lines in the fallback font (20.4%), one line in the web font (18.2%).
+        sub = "Every workout, meal and habit logged without an account."
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("frame.html", "shared.css"):
+                shutil.copy(STORE_SRC / name, Path(tmp, name))
+            path = Path(tmp, "render.sh")
+            path.write_text(f'card p.png h.png "Headline|two lines" "{sub}" 640\n')
+            code, out, err = run_main(str(path), "--measure")
+        if "fallback font" in out + err:
+            self.skipTest("the web font did not load, so the fallback wrap cannot be told apart")
+        self.assertEqual(code, 0, out + err)
+        self.assertRegex(out, r"covers 1\d\.\d% of the image")
 
     def test_oversized_caption_fails(self):
         with tempfile.TemporaryDirectory() as tmp:

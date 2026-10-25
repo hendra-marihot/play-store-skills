@@ -59,7 +59,9 @@ CONTENT_START_RE = re.compile(r"^\s*//\s*=+\s*CONTENT\b", re.IGNORECASE)
 CONTENT_END_RE = re.compile(r"^\s*//\s*=+\s*(END\b.*)?$", re.IGNORECASE)
 JS_TOKEN_RE = re.compile(r"""'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|//""")
 CAPTION_PCT_RE = re.compile(r'data-caption-pct="([\d.]+)"')
-CURLY_QUOTES = str.maketrans({"‘": "'", "’": "'"})
+CAPTION_FONT_RE = re.compile(r'data-caption-font="(\w+)"')
+# Curly apostrophes read as straight ones, and a "|" line break reads as a space, so "DOWNLOAD|NOW" is still a CTA.
+NORMALISE = str.maketrans({"\u2018": "'", "\u2019": "'", "|": " "})
 
 
 class LintError(Exception):
@@ -74,7 +76,7 @@ class Term:
     pattern: re.Pattern[str]
 
     def hits(self, text: str) -> bool:
-        return self.pattern.search(text.translate(CURLY_QUOTES)) is not None
+        return self.pattern.search(text.translate(NORMALISE)) is not None
 
 
 @dataclass(frozen=True)
@@ -157,27 +159,51 @@ def render_sh_snippets(path: Path, lines: list[str]) -> tuple[list[Snippet], lis
 
 
 class VisibleText(html.parser.HTMLParser):
-    """Text nodes outside <style> and <script>, with their line numbers."""
+    """Visible text outside <style> and <script>, one chunk per block, with the line
+    the text starts on. <br> and inline tags join their neighbours into one chunk, so
+    "Download<br>now" is still a CTA; any other tag ends the chunk."""
 
     HIDDEN = {"style", "script"}
+    INLINE = {"br", "b", "i", "em", "strong", "span", "small", "sup", "sub", "u", "mark"}
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.hidden = 0
         self.chunks: list[tuple[int, str]] = []
+        self.pieces: list[str] = []
+        self.piece_line = 0
+
+    def flush(self) -> None:
+        text = " ".join(self.pieces)
+        if text:
+            self.chunks.append((self.piece_line, text))
+        self.pieces = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in self.INLINE:
+            return
+        self.flush()
         if tag in self.HIDDEN:
             self.hidden += 1
 
     def handle_endtag(self, tag: str) -> None:
+        if tag in self.INLINE:
+            return
+        self.flush()
         if tag in self.HIDDEN and self.hidden:
             self.hidden -= 1
 
     def handle_data(self, data: str) -> None:
         text = " ".join(data.split())
-        if text and not self.hidden:
-            self.chunks.append((self.getpos()[0], text))
+        if not text or self.hidden:
+            return
+        if not self.pieces:  # a chunk starts on the line of its first visible character, not of its tag
+            self.piece_line = self.getpos()[0] + data[: len(data) - len(data.lstrip())].count("\n")
+        self.pieces.append(text)
+
+    def close(self) -> None:
+        super().close()
+        self.flush()
 
 
 def content_block_snippets(path: Path, lines: list[str]) -> list[Snippet]:
@@ -284,17 +310,29 @@ def find_chrome() -> str:
     raise LintError("Chrome not found for --measure: set CHROME=/path/to/chrome or put google-chrome/chromium on PATH")
 
 
-def caption_pct(chrome: str, frame: Path, card: CardLine) -> float:
-    url = f"file://{frame}?title={quote(card.title)}&sub={quote(card.sub)}"
+def render_dom(chrome: str, url: str) -> str:
+    """The DOM of a page after headless Chrome ran it; a Chrome failure names the command."""
     # No --allow-file-access-from-files: the page needs no file:// reads, and the title comes from user input.
-    dom = run([
-        chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars",
-        "--virtual-time-budget=4000", f"--window-size={CANVAS}", "--dump-dom", url,
-    ])
+    argv = [chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars",
+            "--virtual-time-budget=4000", f"--window-size={CANVAS}", "--dump-dom", url]
+    try:
+        proc = subprocess.run(argv, capture_output=True, text=True, timeout=90)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise LintError(f"Chrome did not run for --measure ({exc}): {shlex.join(argv)}") from exc
+    if proc.returncode != 0 or not proc.stdout.strip():
+        tail = "\n".join(proc.stderr.strip().splitlines()[-5:])
+        raise LintError(f"Chrome exited {proc.returncode} without a DOM for --measure: {shlex.join(argv)}\n{tail}")
+    return proc.stdout
+
+
+def caption_pct(chrome: str, frame: Path, card: CardLine) -> tuple[float, str]:
+    """The caption's share of the image, and the font that measured it: webfont, fallback or unknown."""
+    dom = render_dom(chrome, f"file://{frame}?title={quote(card.title)}&sub={quote(card.sub)}")
     match = CAPTION_PCT_RE.search(dom)
     if not match:
         raise LintError(f"{frame}: the rendered DOM has no data-caption-pct; the kit's frame.html sets it")
-    return float(match.group(1))
+    font = CAPTION_FONT_RE.search(dom)
+    return float(match.group(1)), (font.group(1) if font else "unknown")
 
 
 def measure_findings(cards: list[CardLine]) -> list[str]:
@@ -306,8 +344,10 @@ def measure_findings(cards: list[CardLine]) -> list[str]:
         frame = (card.path.parent / "frame.html").resolve()  # file:// needs an absolute path
         if not frame.is_file():
             raise LintError(f"{frame}: missing; --measure renders card captions with it")
-        pct = caption_pct(chrome, frame, card)
+        pct, font = caption_pct(chrome, frame, card)
         where = f"{rel(card.path)}:{card.line}: caption of {card.out} covers {pct:.1f}% of the image"
+        if font == "fallback":
+            where += " (fallback font: the web font did not load, so wrapping may differ from the render)"
         if pct > TAGLINE_MAX_PCT:
             findings.append(f"{where} (over the {TAGLINE_MAX_PCT:g}% tagline guideline)")
         else:
