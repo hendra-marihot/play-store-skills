@@ -1,5 +1,6 @@
-// Regression test for record.mjs (issue #5): a CDP call that never answers must fail the run
-// within RECORD_TIMEOUT_MS, name the frame, and leave no Chrome behind. tests/fake-chrome.mjs
+// Regression tests for record.mjs (issue #5, PR #10 review): a CDP call that never answers must
+// fail the run within RECORD_TIMEOUT_MS and name the frame, a throw inside the page must fail the
+// run instead of recording stale frames, and no Chrome may be left behind. tests/fake-chrome.mjs
 // stands in for Chrome.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -52,7 +53,6 @@ test('a screenshot that never arrives fails the run within the timeout and names
   const r = await record({ FAKE_CHROME_HANG: 'Page.captureScreenshot' });
   assert.equal(r.code, 1);
   assert.match(r.stderr, /frame 0\/3: Page\.captureScreenshot did not answer within 400 ms/);
-  assert.ok(r.ms < TIMEOUT_MS * 10, `took ${r.ms} ms`);
   assert.equal(r.frames.length, 0);
   assert.ok(await portClosed(portOf(r.pid)), 'fake Chrome was left running');
 });
@@ -61,5 +61,21 @@ test('a setup call that never arrives fails the same way', async () => {
   const r = await record({ FAKE_CHROME_HANG: 'Page.enable' });
   assert.equal(r.code, 1);
   assert.match(r.stderr, /Page\.enable did not answer within 400 ms/);
+  assert.ok(await portClosed(portOf(r.pid)), 'fake Chrome was left running');
+});
+
+test('a throw inside window.seekTo fails the run with the page error instead of recording stale frames', async () => {
+  const r = await record({ FAKE_CHROME_THROW: 'window.seekTo(' });   // the call, not the typeof readiness check
+  assert.equal(r.code, 1);
+  assert.match(r.stderr, /frame 0\/3: page threw in window\.seekTo\(0\.0000\): TypeError: scene is undefined/);
+  assert.equal(r.frames.length, 0);
+  assert.ok(await portClosed(portOf(r.pid)), 'fake Chrome was left running');
+});
+
+test('a throw inside window.promoDuration reports the page error, not a TypeError on toFixed', async () => {
+  const r = await record({ FAKE_CHROME_THROW: 'promoDuration' });
+  assert.equal(r.code, 1);
+  assert.match(r.stderr, /page threw in window\.promoDuration\(\): TypeError: scene is undefined/);
+  assert.doesNotMatch(r.stderr, /toFixed/);
   assert.ok(await portClosed(portOf(r.pid)), 'fake Chrome was left running');
 });

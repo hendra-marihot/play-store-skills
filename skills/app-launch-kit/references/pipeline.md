@@ -31,7 +31,7 @@ Play screenshots must not show ads, and a fresh install shows empty screens. Sol
 ## Promo
 
 - Everything is CSS animation on a 1080×1920 stage; `record.mjs` seeks frame by frame over CDP and pins `document.getAnimations()` to the exact time, so output is deterministic.
-- `record.mjs` gives every CDP call `RECORD_TIMEOUT_MS` (default 15000 ms) to answer; a stuck page or a dead Chrome fails the run with the frame number instead of hanging the pipeline. Raise it on a slow machine.
+- `record.mjs` gives every CDP call `RECORD_TIMEOUT_MS` (default 15000 ms) to answer; a stuck page, a dead Chrome or a JavaScript throw inside `seekTo()` / `promoDuration()` fails the run with the frame number and the page's error text instead of hanging or recording stale frames. Raise the timeout on a slow machine.
 - Restart animations with `getAnimations().forEach(a => { a.cancel(); a.play(); })`, never by resetting `style.animation` (that wipes inline `animation-delay`, so staggered elements all appear at frame zero).
 - Keep under 30s (WhatsApp Status splits longer clips). Typical cut: 3.2s hook + 7×1.9s shots + 3.4s wall + 2.4s claim + 3.4s end ≈ 25.7s.
 - Verify by extracting frames: `ffmpeg -ss <t> -i out.mp4 -frames:v 1 f.png` at the hook start, mid-climb, stamp, one shot, wall, claim mid-wipe, end. Stagger must be visible.

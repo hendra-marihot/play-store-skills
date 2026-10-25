@@ -84,7 +84,13 @@ const cdp = (method, params = {}) => new Promise((ok, bad) => {
   pending.set(id, { method, ok, bad, timer });
   ws.send(JSON.stringify({ id, method, params }));
 });
-const evaluate = async expr => (await cdp('Runtime.evaluate', { expression: expr, returnByValue: true })).result?.value;
+// Runtime.evaluate reports a page exception as exceptionDetails with no error field, so
+// without this check a throw inside seekTo() would leave every later frame on the old scene.
+const evaluate = async expr => {
+  const { result, exceptionDetails } = await cdp('Runtime.evaluate', { expression: expr, returnByValue: true });
+  if (exceptionDetails) throw new Error(`page threw in ${expr}: ${exceptionDetails.exception?.description ?? exceptionDetails.text}`);
+  return result?.value;
+};
 
 await cdp('Page.enable');
 // The headless window is not the viewport — force exact 1080x1920 or the frames

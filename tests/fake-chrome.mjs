@@ -2,11 +2,14 @@
 // Stand-in for Chrome in record.mjs tests. Serves the CDP discovery endpoint on the
 // --remote-debugging-port it is given and a minimal WebSocket that answers every CDP call,
 // except the methods named in $FAKE_CHROME_HANG (comma-separated), which it never answers.
+// Runtime.evaluate of an expression containing $FAKE_CHROME_THROW answers with exceptionDetails,
+// the way Chrome reports a throw inside the page.
 import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
 
 const port = Number((process.argv.find(a => a.startsWith('--remote-debugging-port=')) || '=0').split('=')[1]);
 const hang = new Set((process.env.FAKE_CHROME_HANG || '').split(',').filter(Boolean));
+const throwOn = process.env.FAKE_CHROME_THROW || null;
 const DURATION_S = 0.1;   // 3 frames at 30 fps
 const values = { 'typeof window.seekTo === "function"': true, 'window.promoDuration()': DURATION_S };
 
@@ -28,7 +31,13 @@ server.on('upgrade', (req, socket) => {
       const m = JSON.parse(frame.payload.toString());
       if (hang.has(m.method)) continue;
       let result = {};
-      if (m.method === 'Runtime.evaluate') result = { result: { value: values[m.params.expression] ?? 1 } };
+      if (m.method === 'Runtime.evaluate') {
+        const expr = m.params.expression;
+        result = throwOn && expr.includes(throwOn)
+          ? { result: { type: 'object', subtype: 'error', className: 'TypeError' },
+              exceptionDetails: { text: 'Uncaught', exception: { description: `TypeError: scene is undefined (in ${throwOn})` } } }
+          : { result: { value: values[expr] ?? 1 } };
+      }
       if (m.method === 'Page.captureScreenshot') result = { data: Buffer.from('not a png').toString('base64') };
       socket.write(writeFrame(JSON.stringify({ id: m.id, result })));
     }
