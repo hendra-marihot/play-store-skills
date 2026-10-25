@@ -27,13 +27,13 @@ shot() { "$CHROME" --headless=new --disable-gpu --hide-scrollbars --allow-file-a
 card() { [ -f "$RAW/$2" ] || { echo "skip $1 — no $2"; return; }
   shot 1080,1920 "$OUT/$1" "file://$SRC/frame.html?img=file://$RAW/$2&dw=$5&title=$(enc "$3")&sub=$(enc "$4")"; }
 text() { shot 1080,1920 "$OUT/$1" "file://$SRC/card.html?title=$(enc "$2")&sub=$(enc "$3")&chip=$(enc "$4")"; }
-# Play icon: 512x512, 32-bit PNG with alpha (references/play-specs.md § App icon). Fits the
-# long edge to 512 with the aspect kept, so a square source comes out exactly 512x512.
+# Play icon: 512x512, 32-bit PNG with alpha (references/play-specs.md § App icon). Scales the
+# long edge to 512, up or down, with the aspect kept, so a square source comes out exactly 512x512.
 icon512() {
   if python3 -c 'import PIL' 2>/dev/null; then
     python3 - "$1" "$2" <<'PY'
-import sys; from PIL import Image
-im = Image.open(sys.argv[1]).convert("RGBA"); im.thumbnail((512, 512), Image.LANCZOS); im.save(sys.argv[2])
+import sys; from PIL import Image, ImageOps
+im = ImageOps.contain(Image.open(sys.argv[1]).convert("RGBA"), (512, 512), Image.LANCZOS); im.save(sys.argv[2])
 print(f"{sys.argv[2]} {im.width}x{im.height}")
 PY
   elif command -v magick >/dev/null; then magick "$1" -resize 512x512 "PNG32:$2"
