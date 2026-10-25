@@ -46,6 +46,7 @@ const chrome = spawn(CHROME, [
 ], { stdio: 'ignore' });
 chrome.on('error', e => { console.error(`could not start ${CHROME}: ${e.message}`); process.exit(1); });
 process.on('exit', () => chrome.kill());   // no orphaned browser if the recorder dies mid-run
+for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, () => process.exit(1));   // signals skip 'exit' unless handled
 console.log(`chrome: ${CHROME}`);
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
