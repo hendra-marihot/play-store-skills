@@ -20,17 +20,18 @@ Tick as you go. Anything unticked in **Blockers** means don't upload yet.
 
 - [ ] AAB is newer than the last commit (`stat` it vs `git log -1`). Rebuild with `--obfuscate --split-debug-info=build/symbols`.
 - [ ] Upload `build/symbols` to Crashlytics.
-- [ ] **16 KB page size.** Required since 1 November 2025 for new apps and updates that target Android 15+: every 64-bit native library in the AAB must have its ELF `LOAD` segments aligned to 16 KB. Pure Dart/Kotlin/Java is unaffected, but the Flutter engine, ad and analytics SDKs and any NDK dependency ship `.so` files. If an `android-16kb-compliant` skill is installed, run it; otherwise unpack the bundle and check each 64-bit library:
+- [ ] **16 KB page size** (dated rule: `play-specs.md` § 5 "Native code" at the plugin root; source https://developer.android.com/guide/practices/page-sizes). Every 64-bit native library in the AAB must have its ELF `LOAD` segments aligned to 16 KB. Pure Dart/Kotlin/Java is unaffected, but the Flutter engine, ad and analytics SDKs and any NDK dependency ship `.so` files. If an `android-16kb-compliant` skill is installed, run it; otherwise unpack the bundle and check each 64-bit library:
 
   ```bash
-  READELF="$(ls -d "${ANDROID_HOME:-$HOME/Library/Android/sdk}"/ndk/*/toolchains/llvm/prebuilt/*/bin/llvm-readelf | tail -n 1)"   # GNU readelf works too
-  unzip -q -o build/app/outputs/bundle/release/app-release.aab 'base/lib/*' -d /tmp/aab-lib
-  find /tmp/aab-lib \( -path '*/arm64-v8a/*' -o -path '*/x86_64/*' \) -name '*.so' | while read -r so; do
-    "$READELF" -lW "$so" | awk -v f="$so" '/LOAD/ && $NF !~ /^0x(4000|10000)$/ { print "UNALIGNED " $NF " " f; bad = 1 } END { if (!bad) print "ok " f }'
+  READELF="${READELF:-$(ls -d "${ANDROID_HOME:-$HOME/Library/Android/sdk}"/ndk/*/toolchains/llvm/prebuilt/*/bin/llvm-readelf 2>/dev/null | tail -n 1)}"   # or READELF=/path/to/GNU/readelf
+  [ -x "$READELF" ] || echo "no readelf found: install the NDK or set READELF" >&2
+  LIB=/tmp/aab-lib; unzip -q -o build/app/outputs/bundle/release/app-release.aab 'base/lib/*' -d "$LIB"
+  find "$LIB" \( -path '*/arm64-v8a/*' -o -path '*/x86_64/*' \) -name '*.so' | while read -r so; do
+    "$READELF" -lW "$so" | awk -v f="$so" '/LOAD/ { n++; if ($NF !~ /^0x(4000|10000)$/) { print "UNALIGNED " $NF " " f; bad = 1 } } END { if (!n) print "NO LOAD SEGMENTS (readelf failed?) " f; else if (!bad) print "ok " f }'
   done
   ```
 
-  Any `UNALIGNED` line is a blocker: update that dependency or rebuild it with `-Wl,-z,max-page-size=16384`. Google's own checker is `check_elf_alignment.sh`; rules and dates: https://developer.android.com/guide/practices/page-sizes
+  Every library must print `ok`. `UNALIGNED` is a blocker: update that dependency or rebuild it with `-Wl,-z,max-page-size=16384`. `NO LOAD SEGMENTS` means the check did not run on that file (no readelf, or not an ELF file); fix the tool before ticking. Google's own checker is `check_elf_alignment.sh`.
 - [ ] Install the signed production build on a real device (`bundletool build-apks --connected-device`); run the manual pass: onboarding → permissions → every tab → every ad placement → background job survives reinstall.
 - [ ] Bump `version: +N` per upload attempt.
 

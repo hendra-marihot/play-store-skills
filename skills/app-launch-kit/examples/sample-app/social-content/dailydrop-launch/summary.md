@@ -8,7 +8,7 @@
 | `tiktok.md` | TikTok | promo video | Wed |
 | `threads.md` | Threads | card 1 | Tue |
 | `reddit.md` | Reddit | card 1 | Tue, Wed |
-| `whatsapp.md` | WhatsApp | promo video (25.7 s) | Tue |
+| `whatsapp.md` | WhatsApp | promo video (20.0 s) | Tue |
 | `producthunt.md` | Product Hunt | feature graphic, cards 1-8, YouTube link | Thu |
 
 Shared facts: free, one banner on the History tab, no account, no sync, Android 8+. The recurring personal number is the 12-day streak; it appears in `reddit.md`, `twitter.md` and `threads.md` and must stay 12 everywhere.

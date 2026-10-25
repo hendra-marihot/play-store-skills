@@ -12,7 +12,7 @@ Tick as you go. Anything unticked in **Blockers** means don't upload yet.
 - [x] **UMP consent flow** before the first ad request (`grep -rn consent lib/`). Publish GDPR + US-state messages in AdMob → Privacy & messaging. Notes 3.
 - [x] Real AdMob ids in the production build; none start with `ca-app-pub-3940256099942544` (Google test prefix). Notes 3.
 - [x] R8 minify + shrink on release. `android/app/build.gradle.kts` release block: `isMinifyEnabled = true`, `isShrinkResources = true`.
-- [x] `targetSdk` meets Play's current floor (check, don't assume; it moves every August): https://support.google.com/googleplay/android-developer/answer/11926878 — `targetSdk = 35`, checked against the page on 2026-10-25.
+- [x] `targetSdk` meets Play's current floor (check, don't assume; it moves every August): https://support.google.com/googleplay/android-developer/answer/11926878 — `targetSdk = 36`, checked against `play-specs.md` § 5 and its source page on 2026-10-25 (floor for new uploads is API 36 since 2026-08-31).
 - [x] No PII/usage data in release logs (`grep -rn "print(\|log(" lib`). Two `debugPrint` calls, both inside `kDebugMode` guards.
 - [x] Screenshot/demo build flag can never be on in production (grep the flavor guard). Notes 4.
 
@@ -30,7 +30,7 @@ Tick as you go. Anything unticked in **Blockers** means don't upload yet.
 - [x] Icon 512 — `store/en/app_icon-512.png`.
 - [x] Feature graphic 1024×500 — `store/en/feature-graphic.png`.
 - [x] Screenshots phone ×8 at 1080×1920, tablet 7"/10" — `store/en/`. Pipeline: `store/src/capture.sh` → `store/src/render.sh`.
-- [x] Listing video — `store/promo/promo-portrait-1080x1920.mp4`, 25.7 s. Uploaded unlisted, monetisation off, not age-restricted, embeddable. Plain URL pasted.
+- [x] Listing video — `store/promo/promo-portrait-1080x1920.mp4`, 20.0 s. Uploaded unlisted, monetisation off, not age-restricted, embeddable. Plain URL pasted.
 - [x] Support email, developer contact, marketing opt-out.
 - [x] Localised listings: id-ID, because the UI ships `app_id.arb`.
 

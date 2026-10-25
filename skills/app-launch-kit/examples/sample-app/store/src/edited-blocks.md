@@ -34,8 +34,7 @@ PKG=com.example.dailydrop; ACTIVITY=$PKG/.MainActivity
 
 # ---- flow: one shot per card. Cold-launch between flows if back-presses drift. ----
 t 540 1500; t 540 1500            # onboarding: Next, Next
-t 540 2080                        # "Allow notifications" → system dialog
-t 760 1300                        # Allow
+t 540 2080                        # "Turn on reminders": no system dialog, capture.sh pre-granted POST_NOTIFICATIONS
 shot home                         # today's ring at 75 %, demo data
 t 540 1180; shot logged           # one-tap glass; ring animates to 87 %
 t 405 2290; shot reminders        # Reminders tab
