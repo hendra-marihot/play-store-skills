@@ -240,7 +240,7 @@ verified dates and the required-vs-recommended split before docking points.
 - No hidden keyword field — all keywords must be in visible text
 - Google NLP/semantic understanding — keyword stuffing is a policy violation, not just ineffective
 - Prohibited in title/icon/developer name: emojis, ALL CAPS (unless brand), ranking/price/promo claims ("#1", "best", "free for limited time"), Google Play program references ("Editor's choice", "New")
-- Prohibited on screenshots, feature graphic and video: "Best", "#1", "Top", "New", "Sale", "Million Downloads", any CTA ("Download now"), taglines over 20% of the image
+- Barred on screenshots, feature graphic and video by Play's asset guidance: ranking, award, testimonial, price, promo and call-to-action copy ("Best", "#1", "Top", "New", "Free", "Sale", "Million Downloads", "Download now") and taglines over 20% of the image. Term table: play-specs § 2.1, the same rows the launch kit's `lint-cards.py` enforces. A hit costs featuring and promotional placement; a deceptive claim also breaches the Metadata policy
 - Screenshots: min 2 across device types to publish, **max 8 per device type** (not 10 like Apple)
 - Screenshot hard rule: each side 320-3,840 px and long edge ≤ 2× short edge (max 2:1). Any ratio within that is valid
 - Screenshot recommendation: 16:9 / 9:16 at ≥ 1,080 px, 4+ shots (3 for games, landscape or portrait) = eligible for large-format placements. **A miss is an opportunity, never a spec violation**

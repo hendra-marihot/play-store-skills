@@ -41,6 +41,7 @@ Tick as you go. Anything unticked in **Blockers** means don't upload yet.
 - [ ] Icon 512 — `store/en/app_icon-512.png`.
 - [ ] Feature graphic 1024×500 — `store/en/feature-graphic.png`.
 - [ ] Screenshots phone ×8 at 1080×1920 (Play hard rule: 2 in total to publish, up to 8 per type, long edge ≤ 2× short), tablet 7"/10" optional — `store/en/`. Pipeline: `store/src/capture.sh` → `store/src/render.sh`.
+- [ ] Card and promo wording — `$SKILL/scripts/lint-cards.py store/src` exits 0 (no ranking, award, price, promo or call-to-action copy on screenshots, feature graphic or video).
 - [ ] Listing video — `store/promo/*.mp4` (< 30 s; Play may autoplay only the first 30 s, muted). Upload to YouTube public or unlisted, ads/monetisation off, not age-restricted, embeddable. Paste the plain video URL: no playlist, no timecode.
 - [ ] Support email, developer contact, marketing opt-out.
 - [ ] Localised listings (only if the UI is localised).

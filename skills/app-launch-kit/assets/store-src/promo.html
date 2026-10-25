@@ -104,11 +104,12 @@ const BRAND = {
   hookNumber: 74, hookSuffix: '/100',           // the number climbs 0 → hookNumber over COUNT_MS
   hookStamp: 'VERDICT',                         // sticker that lands after the climb ('' to hide)
   wallTitle: 'The usual|suspects', wallSub: 'One line under the wall',
-  claimTitle: '100%|ON-DEVICE', claimSub: 'No account. No cloud.', claimChip: 'FREE FOREVER',
-  endTitle: 'APP NAME', endSub: 'One-line tagline.', endMeta: 'FEATURE · FEATURE · FEATURE', endChip: 'FREE ON GOOGLE PLAY',
+  claimTitle: '100%|ON-DEVICE', claimSub: 'No account. No cloud.', claimChip: 'PRIVATE BY DESIGN',
+  endTitle: 'APP NAME', endSub: 'One-line tagline.', endMeta: 'FEATURE · FEATURE · FEATURE', endChip: 'AVAILABLE ON GOOGLE PLAY',
 };
 // [raw capture in ../raw/en/, title (| = line break), sub, pill text, pill bg, pill fg]
 // Pills are read without context: scope every claim ("AD-FREE FOCUS", not "NO ADS") unless true app-wide.
+// This is the listing video: no price, promo, ranking or call-to-action copy (lint-cards.py scans this block).
 const SHOTS = [
   ['home.png', 'Headline|two lines', 'Sub-claim', 'PILL', 'var(--c4)', 'var(--chip-ink)'],
   ['x.png',    'Headline',           'Sub-claim', 'PILL', 'var(--head)', 'var(--ink)'],

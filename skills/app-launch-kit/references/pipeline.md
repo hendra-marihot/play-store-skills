@@ -21,6 +21,7 @@ Play screenshots must not show ads, and a fresh install shows empty screens. Sol
 ## Cards
 
 - `render.sh` needs an absolute raw dir; it `cd`s to make one. Titles use `|` for line breaks.
+- Wording gate: `scripts/lint-cards.py store/src` reads the term table in `references/play-specs.md` § 2.1 (plugin root) and fails on ranking, award, price, promo or call-to-action copy in `render.sh` card lines, the HTML templates' visible text and `promo.html`'s CONTENT block. `--measure` needs Chrome (same lookup as `render.sh`) and reports each `card` caption's share of the image against the 20% tagline guideline; text-only cards are not measured.
 - Headless Chrome needs `--virtual-time-budget` or the Google Font misses the shot.
 - Check a contact sheet (PIL: resize each card to ~320 wide, paste in a row) before calling it done. Look for: overlapping shapes on text, cut-off device, wrong aspect.
 - Tablet cards: phone captures at `dw=760` pass Play review; swap in real tablet captures only if flagged. Tablet screenshots are optional on Play.

@@ -23,10 +23,55 @@ Search indexing: Google does not publish which fields are indexed. Its search gu
 |---|---|---|---|
 | App title, icon, developer name | Emojis, emoticons and repeated special characters. ALL CAPS unless part of the brand name. Text or images that indicate store performance or ranking ("App of the year", "#1", "Best of Play 20XX", "Popular", award icons), price or promotion ("10% off", "$50 cash back", "free for limited time only"), or a Google Play program ("Editor's choice", "New"). Misleading icon symbols (a new-message dot with no new messages, a download symbol on an app that does not download content). Deceptive claims ("best game ever"). Special characters or caps used to manipulate search ranking. Celebrity names or brand logos without permission. | [Metadata][src-metadata] | 2026-10-24 |
 | Descriptions (short and full) | Misleading, repetitive, excessive or inappropriate text. Unattributed or anonymous user testimonials. Keyword stuffing. | [Metadata][src-metadata], [Setup][src-setup] | 2026-10-24 |
-| Screenshots, feature graphic, video | Anything other than the actual in-app experience. Performance, ranking, award, testimonial, price or promo copy; Google names "Best", "#1", "Top", "New", "Discount", "Sale", "Million Downloads". Calls to action: "Download now", "Install now", "Play now", "Try now". Taglines over 20% of the image. People interacting with the device (fingers tapping) unless the core experience is off-device. Time-sensitive content or taglines. | [Assets][src-assets] | 2026-10-24 |
+| Screenshots, feature graphic, video | Anything other than the actual in-app experience. Performance, ranking, award, testimonial, price or promo copy; Google names "Best", "#1", "Top", "New", "Discount", "Sale", "Million Downloads", and "Free" in the feature-graphic list. Calls to action: "Download now", "Install now", "Play now", "Try now". Taglines over 20% of the image. People interacting with the device (fingers tapping) unless the core experience is off-device. Time-sensitive content or taglines. Status: the Assets page files these wording rules under *highly recommended*, so a breach does not block publishing but can change how the assets appear and limit promotional placement; a deceptive version ("best game ever") also breaches the Metadata policy, which covers screenshots and promotional images. Exception: awards from Google Play itself ("Best of") may appear in the video. The kit treats the whole list as a gate: § 2.1. | [Assets][src-assets], [Metadata][src-metadata] | 2026-10-25 |
 | All listing graphics | Sexually suggestive imagery, prominently depicted graphic violence, illicit drug use, profanity. The listing must suit a general audience even when the app does not. | [Metadata][src-metadata] | 2026-10-24 |
 
 The Metadata policy page does not list calls to action for the *title*. CTAs are prohibited in screenshots, graphics and video by the asset guidelines, and they waste title characters, so the kit never uses them anywhere.
+
+### 2.1 Prohibited-term list for screenshots, feature graphic and video
+
+The rows between the two HTML comments are machine-readable. `skills/app-launch-kit/scripts/lint-cards.py` loads them and exits non-zero on any term found in `render.sh` card copy, the HTML templates' visible text or `promo.html`'s CONTENT block; the `aso` audit checks listing screenshots and captions against the same rows. Edit this table, never a copy of it. *Named by* says whether Google lists the word itself (the row above) or the plugin adds it under one of Google's three categories.
+
+Matching is case-insensitive on whole words or phrases, and a hyphen joins a word: "ad-free" and "AD-FREE FOCUS" pass, "FREE FOREVER" and "Ad free" fail. A term that is part of the app's own name or UI can be allowed on one line with a trailing `# lint-allow: new` comment (`//` or `<!-- -->` in the templates); the same mechanism covers Google Play's own awards on the video. Never allow price or call-to-action copy that way.
+
+<!-- lint-terms:start -->
+| Term | Category | Named by | Source | Verified |
+|---|---|---|---|---|
+| best | ranking / accolade | Google | [Assets][src-assets] | 2026-10-25 |
+| #1 | ranking / accolade | Google | [Assets][src-assets] | 2026-10-25 |
+| top | ranking / accolade | Google | [Assets][src-assets] | 2026-10-25 |
+| new | ranking / accolade | Google | [Assets][src-assets] | 2026-10-25 |
+| million downloads | ranking / accolade | Google | [Assets][src-assets] | 2026-10-25 |
+| no. 1 | ranking / accolade | plugin | [Assets][src-assets] | 2026-10-25 |
+| number one | ranking / accolade | plugin | [Assets][src-assets] | 2026-10-25 |
+| downloads | ranking / accolade | plugin | [Assets][src-assets] | 2026-10-25 |
+| installs | ranking / accolade | plugin | [Assets][src-assets] | 2026-10-25 |
+| popular | ranking / accolade | plugin | [Metadata][src-metadata] | 2026-10-25 |
+| award | ranking / accolade | plugin | [Assets][src-assets] | 2026-10-25 |
+| awards | ranking / accolade | plugin | [Assets][src-assets] | 2026-10-25 |
+| award-winning | ranking / accolade | plugin | [Assets][src-assets] | 2026-10-25 |
+| editor's choice | ranking / accolade | plugin | [Metadata][src-metadata] | 2026-10-25 |
+| app of the year | ranking / accolade | plugin | [Metadata][src-metadata] | 2026-10-25 |
+| free | price / promo | Google | [Assets][src-assets] | 2026-10-25 |
+| discount | price / promo | Google | [Assets][src-assets] | 2026-10-25 |
+| sale | price / promo | Google | [Assets][src-assets] | 2026-10-25 |
+| % off | price / promo | plugin | [Metadata][src-metadata] | 2026-10-25 |
+| limited time | price / promo | plugin | [Metadata][src-metadata] | 2026-10-25 |
+| cash back | price / promo | plugin | [Metadata][src-metadata] | 2026-10-25 |
+| download now | call to action | Google | [Assets][src-assets] | 2026-10-25 |
+| install now | call to action | Google | [Assets][src-assets] | 2026-10-25 |
+| play now | call to action | Google | [Assets][src-assets] | 2026-10-25 |
+| try now | call to action | Google | [Assets][src-assets] | 2026-10-25 |
+| get it now | call to action | plugin | [Assets][src-assets] | 2026-10-25 |
+| buy now | call to action | plugin | [Assets][src-assets] | 2026-10-25 |
+| join now | call to action | plugin | [Assets][src-assets] | 2026-10-25 |
+| sign up now | call to action | plugin | [Assets][src-assets] | 2026-10-25 |
+| start now | call to action | plugin | [Assets][src-assets] | 2026-10-25 |
+| subscribe now | call to action | plugin | [Assets][src-assets] | 2026-10-25 |
+| download today | call to action | plugin | [Assets][src-assets] | 2026-10-25 |
+| install today | call to action | plugin | [Assets][src-assets] | 2026-10-25 |
+| get the app | call to action | plugin | [Assets][src-assets] | 2026-10-25 |
+<!-- lint-terms:end -->
 
 ## 3. Assets
 
@@ -164,6 +209,11 @@ Apps with no native code are unaffected, but native code arrives through SDKs to
 | Eligibility | New and noteworthy user-facing updates, events or offers; evergreen or routine content is rejected. Content review usually completes within 24 hours | [PromoReview][src-promo-review] | 2026-10-24 |
 
 ## Changelog
+
+### 2026-10-25: screenshot wording list (issue #4)
+
+- Added § 2.1, the machine-readable prohibited-term table. `skills/app-launch-kit/scripts/lint-cards.py` fails on any row found in card, feature-graphic, end-card or promo copy; the `aso` audit cites the same rows.
+- Screenshots / feature graphic / video row: added "Free" (named in the feature-graphic list), the status note (the Assets page files the wording rules under "highly recommended"; the Metadata policy covers deceptive claims on screenshots and promotional images) and the Google Play awards exception for the video.
 
 ### 2026-10-25: native code row (PR #8 review)
 

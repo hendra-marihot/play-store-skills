@@ -22,4 +22,6 @@
   document.getElementById('sub').textContent = q.get('sub') || '';
   document.getElementById('screen').src = q.get('img');
   const dw = q.get('dw'); if (dw) document.getElementById('screen').style.width = dw + 'px';
+  // Caption share of the image, read by scripts/lint-cards.py --measure (Play: taglines at most 20%).
+  document.documentElement.dataset.captionPct = (document.querySelector('.caption').getBoundingClientRect().bottom / document.body.offsetHeight * 100).toFixed(1);
 </script>
