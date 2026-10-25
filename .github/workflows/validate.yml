@@ -1,0 +1,60 @@
+# Validates the plugin on every push and PR; needs no API key. The eval job runs only on a
+# manual dispatch with the "evals" box ticked, because `claude plugin eval` spends API credits
+# through the ANTHROPIC_API_KEY repository secret.
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      evals:
+        description: Also run `claude plugin eval .` (needs the ANTHROPIC_API_KEY secret; costs API credits)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  # The version the eval cases and the validate output were checked against. Bump deliberately.
+  CLAUDE_CODE_VERSION: 2.1.310
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Install Claude Code
+        run: npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+      - name: Validate manifests and skills (warnings are errors)
+        run: claude plugin validate . --strict
+      - name: Script tests
+        run: tests/run.sh
+
+  eval:
+    if: github.event_name == 'workflow_dispatch' && inputs.evals
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Install Claude Code
+        run: npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+      - name: Run eval cases
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          claude plugin eval . --trust-plugin --no-publish --runs 1 --judge-model sonnet --max-cost-usd 20 \
+            --json evals/results/ci.json --report evals/results/ci.html
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: eval-results
+          path: evals/results/

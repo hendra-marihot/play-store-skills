@@ -3,6 +3,8 @@
 // Usage: node record.mjs <promo.html> <out-dir> [fps]
 // Chrome: $CHROME, then $CHROME_PATH, then PATH (google-chrome, chromium, ...), then the
 // macOS app bundle via Spotlight. Same order as render.sh; scripts/doctor.sh checks it.
+// Every CDP call, so every frame, must answer within $RECORD_TIMEOUT_MS (default 15000);
+// otherwise the recorder exits 1 naming the frame instead of hanging on a stuck page.
 import { execFileSync, spawn } from 'node:child_process';
 import { accessSync, constants } from 'node:fs';
 import { mkdir, writeFile, rm } from 'node:fs/promises';
@@ -11,6 +13,7 @@ import { delimiter, join, resolve } from 'node:path';
 const [page, outDir, fpsArg] = process.argv.slice(2);
 if (!page || !outDir) { console.error('usage: record.mjs <promo.html> <out-dir> [fps]'); process.exit(1); }
 const FPS = Number(fpsArg || 30);
+const CDP_TIMEOUT_MS = Number(process.env.RECORD_TIMEOUT_MS || 15000);
 const CHROME = findChrome();
 const PORT = 9222 + (process.pid % 500);
 
@@ -62,13 +65,24 @@ if (!target) { chrome.kill(); throw new Error('Chrome did not expose a debugging
 
 const ws = new WebSocket(target.webSocketDebuggerUrl);
 await new Promise((ok, bad) => { ws.onopen = ok; ws.onerror = bad; });
-let nextId = 1; const pending = new Map();
+let nextId = 1; const pending = new Map();   // id -> { method, ok, bad, timer }
+const settle = (id, outcome, value) => {
+  const p = pending.get(id); if (!p) return;
+  pending.delete(id); clearTimeout(p.timer); p[outcome](value);
+};
 ws.onmessage = e => {
   const m = JSON.parse(e.data);
-  if (m.id && pending.has(m.id)) { pending.get(m.id)(m.result ?? {}); pending.delete(m.id); }
+  if (!m.id) return;
+  if (m.error) settle(m.id, 'bad', new Error(`${pending.get(m.id)?.method}: ${m.error.message}`));
+  else settle(m.id, 'ok', m.result ?? {});
 };
-const cdp = (method, params = {}) => new Promise(ok => {
-  const id = nextId++; pending.set(id, ok); ws.send(JSON.stringify({ id, method, params }));
+ws.onclose = () => { for (const id of [...pending.keys()]) settle(id, 'bad', new Error('Chrome closed the debugging socket')); };
+// Rejects (instead of hanging) when Chrome does not answer within CDP_TIMEOUT_MS.
+const cdp = (method, params = {}) => new Promise((ok, bad) => {
+  const id = nextId++;
+  const timer = setTimeout(() => settle(id, 'bad', new Error(`${method} did not answer within ${CDP_TIMEOUT_MS} ms (RECORD_TIMEOUT_MS)`)), CDP_TIMEOUT_MS);
+  pending.set(id, { method, ok, bad, timer });
+  ws.send(JSON.stringify({ id, method, params }));
 });
 const evaluate = async expr => (await cdp('Runtime.evaluate', { expression: expr, returnByValue: true })).result?.value;
 
@@ -86,9 +100,13 @@ const frames = Math.round(total * FPS);
 console.log(`duration ${total.toFixed(2)}s -> ${frames} frames @ ${FPS}fps`);
 
 for (let f = 0; f < frames; f++) {
-  await evaluate(`window.seekTo(${(f / FPS).toFixed(4)})`);
-  const { data } = await cdp('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
-  await writeFile(join(outDir, `f${String(f).padStart(5, '0')}.png`), Buffer.from(data, 'base64'));
+  try {
+    await evaluate(`window.seekTo(${(f / FPS).toFixed(4)})`);
+    const { data } = await cdp('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+    await writeFile(join(outDir, `f${String(f).padStart(5, '0')}.png`), Buffer.from(data, 'base64'));
+  } catch (e) {
+    throw new Error(`frame ${f}/${frames}: ${e.message}`);   // exit 1; the 'exit' hook kills Chrome
+  }
   if (f % 60 === 0) process.stdout.write(`\r  frame ${f}/${frames}`);
 }
 console.log(`\rwrote ${frames} frames to ${outDir}`);
