@@ -21,6 +21,7 @@ Play screenshots must not show ads, and a fresh install shows empty screens. Sol
 ## Cards
 
 - `render.sh` needs an absolute raw dir; it `cd`s to make one. Titles use `|` for line breaks.
+- A card whose capture is missing fails the run (exit 1, after the other assets render) and is listed on stderr. `--allow-missing` downgrades that to a skip for the smoke render before any capture exists.
 - Wording gate: `scripts/lint-cards.py store/src` reads the term table in `references/play-specs.md` § 2.1 (plugin root) and fails on ranking, award, price, promo or call-to-action copy in `render.sh` card lines, the HTML templates' visible text and `promo.html`'s CONTENT block. `--measure` needs Chrome (same lookup as `render.sh`) and reports each `card` caption's share of the image against the 20% tagline guideline; text-only cards are not measured.
 - Headless Chrome needs `--virtual-time-budget` or the Google Font misses the shot.
 - Check a contact sheet (PIL: resize each card to ~320 wide, paste in a row) before calling it done. Look for: overlapping shapes on text, cut-off device, wrong aspect.
@@ -30,6 +31,7 @@ Play screenshots must not show ads, and a fresh install shows empty screens. Sol
 ## Promo
 
 - Everything is CSS animation on a 1080×1920 stage; `record.mjs` seeks frame by frame over CDP and pins `document.getAnimations()` to the exact time, so output is deterministic.
+- `record.mjs` gives every CDP call `RECORD_TIMEOUT_MS` (default 15000 ms) to answer; a stuck page, a dead Chrome or a JavaScript throw inside `seekTo()` / `promoDuration()` fails the run with the frame number and the page's error text instead of hanging or recording stale frames. Raise the timeout on a slow machine.
 - Restart animations with `getAnimations().forEach(a => { a.cancel(); a.play(); })`, never by resetting `style.animation` (that wipes inline `animation-delay`, so staggered elements all appear at frame zero).
 - Keep under 30s (WhatsApp Status splits longer clips). Typical cut: 3.2s hook + 7×1.9s shots + 3.4s wall + 2.4s claim + 3.4s end ≈ 25.7s.
 - Verify by extracting frames: `ffmpeg -ss <t> -i out.mp4 -frames:v 1 f.png` at the hook start, mid-climb, stamp, one shot, wall, claim mid-wipe, end. Stagger must be visible.

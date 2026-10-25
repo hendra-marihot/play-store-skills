@@ -1,6 +1,10 @@
 #!/bin/bash
 # Renders Play listing cards from cropped device captures.
-# Usage: render.sh <raw-capture-dir> <out-dir>
+# Usage: render.sh [--allow-missing] <raw-capture-dir> <out-dir>
+# A card whose capture is not in <raw-capture-dir> (or an icon with no icon.png) is reported
+# and the run exits 1 after everything else renders, so a hole in the screenshot set never
+# passes as success. --allow-missing turns those into skips: use it for the smoke render
+# before captures exist (SKILL.md step 1), never for the final set.
 # Edit the card list below: card <out> <raw.png> "<title|line2>" "<sub>" <device-width>
 # Copy rule: titles, subs and chips are feature labels. No price, promo, ranking, award or call-to-action
 # wording on them (Play's asset guidance; term table: references/play-specs.md § 2.1 at the plugin root).
@@ -8,6 +12,8 @@
 # Chrome: $CHROME, then $CHROME_PATH, then PATH (google-chrome, chromium, ...), then the
 # macOS app bundle via Spotlight. Icon: Pillow, else ImageMagick. scripts/doctor.sh checks both.
 set -euo pipefail
+ALLOW_MISSING=0
+if [ "${1:-}" = --allow-missing ]; then ALLOW_MISSING=1; shift; fi
 SRC="$(cd "$(dirname "$0")" && pwd)"; RAW="$(cd "${1:?raw dir}" && pwd)"; OUT="${2:?out dir}"
 find_chrome() {
   local v c app exe
@@ -24,10 +30,15 @@ find_chrome() {
 }
 CHROME="$(find_chrome)" || { echo "Chrome not found: set CHROME=/path/to/chrome or put google-chrome/chromium on PATH" >&2; exit 1; }
 mkdir -p "$OUT"
+MISSING=()
+# missing <out> <absent path>: skip under --allow-missing, otherwise record it for the final exit 1.
+missing() {
+  if [ "$ALLOW_MISSING" = 1 ]; then echo "skip $1 — no $2"; else echo "MISSING $1 — no $2" >&2; MISSING+=("$1 needs $2"); fi
+}
 enc() { python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$1"; }
 # --virtual-time-budget lets the Google Font land before the shot.
 shot() { "$CHROME" --headless=new --disable-gpu --hide-scrollbars --allow-file-access-from-files --virtual-time-budget=4000 --window-size="$1" --screenshot="$2" "$3" 2>/dev/null; }
-card() { [ -f "$RAW/$2" ] || { echo "skip $1 — no $2"; return; }
+card() { [ -f "$RAW/$2" ] || { missing "$1" "$RAW/$2"; return; }
   shot 1080,1920 "$OUT/$1" "file://$SRC/frame.html?img=file://$RAW/$2&dw=$5&title=$(enc "$3")&sub=$(enc "$4")"; }
 text() { shot 1080,1920 "$OUT/$1" "file://$SRC/card.html?title=$(enc "$2")&sub=$(enc "$3")&chip=$(enc "$4")"; }
 # Play icon: 512x512, 32-bit PNG with alpha (references/play-specs.md § App icon). Scales the
@@ -54,5 +65,10 @@ card tablet7-1-home.png home.png "Headline" "Built for big screens too" 760
 for f in 1-home; do [ -f "$OUT/tablet7-$f.png" ] && cp "$OUT/tablet7-$f.png" "$OUT/tablet10-$f.png"; done
 shot 1024,500 "$OUT/feature-graphic.png" "file://$SRC/feature.html"
 shot 1080,1920 "$OUT/endcard.png" "file://$SRC/endcard.html"
-if [ -f "$SRC/icon.png" ]; then icon512 "$SRC/icon.png" "$OUT/app_icon-512.png"; else echo "skip app_icon-512.png — no $SRC/icon.png"; fi
+if [ -f "$SRC/icon.png" ]; then icon512 "$SRC/icon.png" "$OUT/app_icon-512.png"; else missing app_icon-512.png "$SRC/icon.png"; fi
+if [ "${#MISSING[@]}" -gt 0 ]; then
+  echo "render.sh: ${#MISSING[@]} asset(s) not rendered. Capture or copy them and rerun; pass --allow-missing only for a smoke render." >&2
+  printf '  %s\n' "${MISSING[@]}" >&2
+  exit 1
+fi
 echo "rendered into $OUT"

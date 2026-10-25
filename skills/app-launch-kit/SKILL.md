@@ -60,8 +60,11 @@ Edit `store/src/shared.css` `:root` to the app's tokens (and the Google Font imp
 Edit the text nodes in `feature.html` and `endcard.html`. Smoke-render before capturing:
 
 ```bash
-store/src/render.sh store/raw/en store/en   # feature graphic + text card render without captures
+store/src/render.sh --allow-missing store/raw/en store/en   # feature graphic + text card render without captures
 ```
+
+Without `--allow-missing`, `render.sh` exits 1 and lists every card whose capture is absent, so
+the final render in step 4 cannot succeed with holes in the set.
 
 View the PNGs. Fix layout before moving on.
 
@@ -148,9 +151,10 @@ what was skipped and why. Do not commit unless asked.
   any play-specs § 2.1 term in card, feature-graphic, end-card or promo copy
 - `scripts/record.mjs` headless-Chrome frame recorder (CDP, deterministic seek)
 - `scripts/build-promo.sh <promo.html> <out.mp4> [bgm|none]`
-- `scripts/crop.py <in> <out> <top> <bottom>`
 - `assets/store-src/` shared.css · frame.html · card.html · feature.html · endcard.html ·
   promo.html · render.sh · capture.sh · insets.py · crop.py
+  (`crop.py <in> <out> <top> <bottom>` lives here, next to capture.sh, because the whole directory is
+  copied into the app's `store/src/`)
 - `examples/sample-app/` worked example for a fictional app: listing copy (en, id), audited
   checklist, the edited template blocks, one social file and the calendar
 - `bgm.m4a` is **not bundled** (licensing). Put any licensed ~30s track at `store/src/bgm.m4a`
