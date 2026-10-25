@@ -286,8 +286,9 @@ def find_chrome() -> str:
 
 def caption_pct(chrome: str, frame: Path, card: CardLine) -> float:
     url = f"file://{frame}?title={quote(card.title)}&sub={quote(card.sub)}"
+    # No --allow-file-access-from-files: the page needs no file:// reads, and the title comes from user input.
     dom = run([
-        chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files",
+        chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars",
         "--virtual-time-budget=4000", f"--window-size={CANVAS}", "--dump-dom", url,
     ])
     match = CAPTION_PCT_RE.search(dom)
